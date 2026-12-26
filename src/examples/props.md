@@ -26,6 +26,20 @@ expect: |
 ```
 > A macro with default arguments is the closest thing to a component. Every attribute has to be listed.
 
+```twig
+{% macro button(label, size = "small",
+                attrs = {}) %}
+<button class="btn btn-{{ size }}"
+  {% for name, value in attrs %}
+    {{ name }}="{{ value }}"
+  {% endfor %}>{{ label }}</button>
+{% endmacro %}
+
+{{ _self.button(label,
+  attrs: { id: id, title: "One tin" }) }}
+```
+> A macro with default arguments is the closest thing to a component. The extras travel in an object that you unpack yourself.
+
 ```liquid file=button.liquid
 {% assign scale = scale | default: "small" %}
 <button class="btn btn-{{ scale }}"
@@ -51,6 +65,34 @@ expect: |
 {{> button label=label id=id title="One tin"}}
 ```
 > Hash arguments are props. There is no built-in default value.
+
+```ejs file=button.ejs
+<button
+  class="btn btn-<%= locals.size ?? "small" %>"
+  id="<%= id %>" title="<%= title %>">
+  <%= label %>
+</button>
+```
+```ejs file=page.ejs main
+<%- include("button", {
+  label, id, title: "One tin",
+}) %>
+```
+> It has to be `locals.size`, because a bare `size` that nobody passed stops with an error.
+
+```blade file=components/button.blade.php
+@props(["size" => "small"])
+
+<button {{ $attributes->class([
+  "btn", "btn-$size",
+]) }}>{{ $slot }}</button>
+```
+```blade file=page.blade.php main
+<x-button :id="$id" title="One tin">
+  {{ $label }}
+</x-button>
+```
+> `@props` lists the defaults, and `$attributes` holds everything else. In JSX, one line of destructuring does both.
 
 ```vue file=Button.vue
 <script setup>

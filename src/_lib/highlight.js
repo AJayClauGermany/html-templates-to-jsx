@@ -20,25 +20,44 @@ const JS_WORDS = new Set(
     "typeof undefined var void while yield").split(" "),
 );
 const TEMPLATE_WORDS = new Set(
-  ("and as assign block call capture caller comment elif else elsif empty end endassign endblock endcall endcapture " +
-    "endcomment endfor endif endmacro endset endunless extends filter for from if import in include is " +
+  ("and as assign block call capture caller comment elif else elsif embed empty end endassign endblock endcall endcapture " +
+    "endcomment endembed endfor endif endmacro endset endunless extends filter for from if import in include is " +
     "macro not or raw render safe set super unless with only true false none nil each").split(" "),
 );
+const PHP_WORDS = new Set("as echo else false fn foreach function if match new null return static true use".split(" "));
+const ELIXIR_WORDS = new Set("and do else end false fn for if in nil not or true".split(" "));
+const GO_WORDS = new Set("else false for func if import nil package range return struct switch templ true type var".split(" "));
+const PYTHON_WORDS = new Set("and as class def else False for from if import in is lambda None not or return True".split(" "));
+
+/** Languages whose holes don't hold JavaScript. */
+const WORDS = { blade: PHP_WORDS, heex: ELIXIR_WORDS, templ: GO_WORDS, python: PYTHON_WORDS };
 
 /** How each markup-first language opens and closes its code holes. */
 const DELIMITERS = {
   jinja: [["{#", "#}", "comment"], ["{%", "%}"], ["{{", "}}"]],
   nunjucks: [["{#", "#}", "comment"], ["{%", "%}"], ["{{", "}}"]],
+  twig: [["{#", "#}", "comment"], ["{%", "%}"], ["{{", "}}"]],
   liquid: [["{%", "%}"], ["{{", "}}"]],
   handlebars: [["{{!--", "--}}", "comment"], ["{{!", "}}", "comment"], ["{{{", "}}}"], ["{{", "}}"]],
+  ejs: [["<%#", "%>", "comment"], ["<%-", "%>"], ["<%=", "%>"], ["<%", "%>"]],
+  blade: [["{{--", "--}}", "comment"], ["{!!", "!!}"], ["{{", "}}"], ["<?php", "?>"]],
   vue: [["{{", "}}"]],
   svelte: [["{", "}"]],
   astro: [["{", "}"]],
+  heex: [["{", "}"]],
+  marko: [["${", "}"]],
   html: [],
 };
 
-const TEMPLATE_LANGS = new Set(["jinja", "nunjucks", "liquid", "handlebars"]);
-const JS_LANGS = new Set(["js", "jsx", "ts", "tsx", "json"]);
+const TEMPLATE_LANGS = new Set(["jinja", "nunjucks", "twig", "liquid", "handlebars"]);
+/** Files that are code on the outside, with markup in it. */
+const JS_LANGS = new Set(["js", "jsx", "ts", "tsx", "json", "tsrx", "templ", "python"]);
+
+/** Lines of code that stand between tags without a hole around them. */
+const STATEMENTS = {
+  tsrx: /(?:\} )?@\w+[^\n]*\{|\}/y,
+  templ: /(?:for|if|switch)\b[^\n]*\{|\} else[^\n]*\{|@\w[^\n]*|\}/y,
+};
 
 class Scanner {
   constructor(src, lang) {
@@ -46,7 +65,7 @@ class Scanner {
     this.lang = lang;
     this.i = 0;
     this.out = [];
-    this.words = TEMPLATE_LANGS.has(lang) ? TEMPLATE_WORDS : JS_WORDS;
+    this.words = WORDS[lang] ?? (TEMPLATE_LANGS.has(lang) ? TEMPLATE_WORDS : JS_WORDS);
     this.delimiters = DELIMITERS[lang] ?? [];
   }
 
@@ -72,11 +91,14 @@ class Scanner {
   /** Scan code until `end` appears outside any nested bracket. */
   code(end, words = this.words) {
     const { src } = this;
-    const js = words === JS_WORDS;
+    const js = words === JS_WORDS || this.lang === "templ";
+    const python = words === PYTHON_WORDS;
+    // An EJS tag may open a bracket that another tag closes.
+    const nests = end !== "%>";
     let depth = 0;
     let afterValue = false;
     while (this.i < src.length) {
-      if (end && depth === 0 && this.at(end)) return;
+      if (end && (depth === 0 || !nests) && this.at(end)) return;
       const ch = src[this.i];
       let text;
       if ((text = this.match(/\s+/y))) {
@@ -85,13 +107,18 @@ class Scanner {
         this.take(this.match(/[^\n]*/y), "com", CODE);
       } else if (js && this.at("/*")) {
         this.take(this.until("*/"), "com", CODE);
+      } else if (python && (text = this.match(/t("""|")/y))) {
+        this.take(text, "str", CODE);
+        this.children(text.slice(1));
+        this.take(text.slice(1), "str", CODE);
+        afterValue = true;
       } else if (js && ch === "`") {
         this.template();
         afterValue = true;
       } else if ((text = this.match(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/y))) {
         this.take(text, "str", CODE);
         afterValue = true;
-      } else if (js && ch === "<" && end !== "</script>" && !afterValue && this.match(/<(?:[A-Za-z_$][\w$.:-]*(?=[\s/>])|(?=>))/y) !== undefined) {
+      } else if (js && ch === "<" && end !== "</script>" && nests && !afterValue && this.match(/<(?:[A-Za-z_$][\w$.:-]*(?=[\s/>])|(?=>))/y) !== undefined) {
         this.element();
         afterValue = true;
       } else if ((text = this.match(/\d[\w.]*/y))) {
@@ -99,7 +126,7 @@ class Scanner {
         afterValue = true;
       } else if ((text = this.match(/[A-Za-z_$][\w$]*/y))) {
         const property = src[this.i - 1] === ".";
-        const keyword = !property && words.has(text);
+        const keyword = !property && words.has(text) && !(text === "templ" && this.at("templ."));
         this.take(text, keyword ? "kw" : "", CODE);
         afterValue = !keyword;
       } else {
@@ -158,17 +185,35 @@ class Scanner {
   }
 
   /** What can stand between two tags: text, holes and more tags. */
-  children() {
-    while (this.i < this.src.length && !this.at("</")) {
-      if (this.at("{")) this.hole();
+  children(end = "</") {
+    const statements = STATEMENTS[this.lang];
+    while (this.i < this.src.length && !this.at("</") && !this.at(end)) {
+      let text;
+      if (statements && (text = this.match(statements))) this.statement(text);
+      else if (this.at("{")) this.hole();
       else if (this.at("<")) this.element();
-      else this.take(this.match(/[^<{]+/y), "", MARKUP);
+      else if (statements) this.take(this.match(/\s+|[^<{\s][^<{\n]*/y), "", MARKUP);
+      else this.take(this.match(this.lang === "python" ? /"|[^<{"]+/y : /[^<{]+/y), "", MARKUP);
     }
   }
 
+  /** Scan a known piece of text as code. */
+  statement(text) {
+    const inner = new Scanner(text, this.lang);
+    if (this.at("@") || text.startsWith("} @")) {
+      const [name] = /^(?:\} )?@\w+/.exec(text);
+      inner.take(name, "kw", CODE);
+    }
+    inner.code();
+    this.out.push(...inner.out);
+    this.i += text.length;
+  }
+
   tagName() {
-    const name = this.match(/[\w$.:-]+/y) ?? "";
-    this.take(name, /^[A-Z]|\./.test(name) ? "comp" : "tag", MARKUP);
+    if (this.lang === "python" && this.at("{")) return this.hole();
+    if (this.lang === "marko" && this.delimited()) return;
+    const name = this.match(/[\w$.:@-]+/y) ?? "";
+    this.take(name, /^[A-Z@:]|\.|^x-/.test(name) ? "comp" : "tag", MARKUP);
   }
 
   /** Scan up to the end of an opening tag. Returns false if it closed itself. */
@@ -183,13 +228,17 @@ class Scanner {
       else if (this.at("{")) this.hole();
       else if (this.at('"') || this.at("'")) this.quoted();
       else if (this.lang === "vue" && (text = this.match(/(?:v-|[:@#])[\w:.-]*/y))) this.directive(text);
+      else if (this.lang === "blade" && (text = this.match(/:[\w:.-]+(?==)/y))) this.directive(text);
+      else if (this.lang === "heex" && (text = this.match(/:\w+(?==)/y))) this.take(text, "kw", CODE);
+      else if (this.lang === "marko" && (text = this.match(/\|[^|]*\|/y))) this.statement(text);
+      else if (this.lang === "marko" && (text = this.match(/=[^\s">][^\s>]*/y))) this.statement(text);
       else if ((text = this.match(/[^\s=/>"'{]+/y))) this.take(text, "attr", MARKUP);
       else this.take(src[this.i], "p", MARKUP);
     }
     return true;
   }
 
-  /** Vue puts code in attributes, so tint the whole directive. */
+  /** Vue and Blade put code in attributes, so tint the whole directive. */
   directive(name) {
     this.take(name, "kw", CODE);
     if (!this.at('="')) return;
@@ -222,6 +271,7 @@ class Scanner {
   /** A template-language hole at the cursor, if there is one. */
   delimited() {
     if (JS_LANGS.has(this.lang)) return false;
+    if (this.lang === "blade" && this.at("@")) return this.bladeDirective();
     const found = this.delimiters.find(([open]) => this.at(open));
     if (!found) return false;
     const [open, close, kind] = found;
@@ -243,6 +293,20 @@ class Scanner {
     return true;
   }
 
+  /** `@if (…)`, `@endif` and so on: a word, and perhaps some PHP in brackets after it. */
+  bladeDirective() {
+    const name = this.match(/@\w+/y);
+    if (!name) return false;
+    this.take(name, "kw", CODE);
+    if (name === "@php") this.code("@endphp");
+    const open = this.match(/ ?\(/y);
+    if (!open) return true;
+    this.take(open, "p", CODE);
+    this.code(")");
+    this.take(")", "p", CODE);
+    return true;
+  }
+
   /** A markup-first document. */
   markup() {
     if (this.lang === "astro" && this.at("---")) {
@@ -253,15 +317,16 @@ class Scanner {
     while (this.i < this.src.length) {
       if (this.delimited()) continue;
       let text;
-      if (this.at("<!--")) this.take(this.until("-->"), "com", MARKUP);
-      else if ((text = this.match(/<\/?(?=[A-Za-z!>])/y))) {
+      if (this.lang === "marko" && (text = this.match(/import [^\n]*/y))) this.statement(text);
+      else if (this.at("<!--")) this.take(this.until("-->"), "com", MARKUP);
+      else if ((text = this.match(/<\/?(?=[A-Za-z!>.:@$])/y))) {
         this.take(text, "p", MARKUP);
         const name = this.match(/[\w$.:-]*/y);
         this.tagName();
         const open = this.attributes();
         if (open && text === "<" && name === "script") this.code("</script>", JS_WORDS);
       } else {
-        const next = this.src.slice(this.i + 1).search(/[<{]/);
+        const next = this.src.slice(this.i + 1).search(this.lang === "blade" ? /[<{@]/ : this.lang === "marko" ? /[<$]/ : /[<{]/);
         this.take(next < 0 ? this.src.slice(this.i) : this.src.slice(this.i, this.i + 1 + next), "", MARKUP);
       }
     }

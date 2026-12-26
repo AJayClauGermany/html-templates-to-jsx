@@ -7,7 +7,10 @@ import { transformAsync } from "@babel/core";
 import { transform as compileAstro } from "@astrojs/compiler-rs";
 import { compileScript, compileTemplate, parse as parseVue } from "vue/compiler-sfc";
 import { compile as compileSvelte } from "svelte/compiler";
+import { compile as compileMarko } from "@marko/compiler";
+import { compile as compileTsrx } from "@tsrx/react";
 import { build } from "esbuild";
+import ejs from "ejs";
 import Handlebars from "handlebars";
 import { Liquid } from "liquidjs";
 import nunjucks from "nunjucks";
@@ -18,17 +21,27 @@ const mainOf = (files) => files.find((file) => file.main);
 
 /* ── Template languages ─────────────────────────────────────────── */
 
-export function renderAllJinja(jobs) {
+/** Engines that aren't written in JavaScript. Each runs once and renders all of its examples in one go. */
+export const BATCHES = {
+  jinja: { command: ["python3", "jinja.py"], hint: "pip install jinja2" },
+  jinjax: { command: ["python3", "jinja.py"], hint: "pip install jinjax" },
+  twig: { command: ["php", "php/render.php"], hint: "composer install -d verify/php" },
+  blade: { command: ["php", "php/render.php"], hint: "composer install -d verify/php" },
+};
+
+export function renderBatch(tool, jobs) {
+  const [program, script] = BATCHES[tool].command;
   const input = JSON.stringify(
     jobs.map(({ files, data }) => ({
+      tool,
       data,
       main: mainOf(files).name,
       files: Object.fromEntries(files.map(({ name, code }) => [name, code])),
     })),
   );
-  const python = spawnSync("python3", [join(import.meta.dirname, "jinja.py")], { input, encoding: "utf8" });
-  if (python.status !== 0) return { unavailable: python.stderr?.trim().split("\n").at(-1) || "python3 not found" };
-  return JSON.parse(python.stdout);
+  const result = spawnSync(program, [join(import.meta.dirname, script)], { input, encoding: "utf8" });
+  if (result.status !== 0) return { unavailable: result.stderr?.trim().split("\n").at(-1) || `${program} not found` };
+  return JSON.parse(result.stdout);
 }
 
 function renderNunjucks({ files, data }) {
@@ -54,9 +67,14 @@ function renderHandlebars({ files, data }) {
   return env.compile(mainOf(files).code)(data);
 }
 
+function renderEjs({ files, data }) {
+  const includer = (name) => ({ template: files.find((file) => file.name === `${name}.ejs`)?.code });
+  return ejs.render(mainOf(files).code, data, { includer });
+}
+
 /* ── Compiled tools ─────────────────────────────────────────────── */
 
-const JSX_RUNTIMES = { react: "react", preact: "preact", ssx: "@lumeland/ssx", hono: "hono/jsx", native: "react", ink: "react", tiny: "tiny" };
+const JSX_RUNTIMES = { react: "react", preact: "preact", ssx: "@lumeland/ssx", hono: "hono/jsx", native: "react", ink: "react", tsrx: "react", tiny: "tiny" };
 
 /** Short JSX examples are bare markup; give them a component to live in. */
 function asModule(code, data) {
@@ -92,6 +110,13 @@ const compilers = {
     if (fatal) throw new Error(fatal.text);
     return result.code;
   },
+  async marko(code, name) {
+    // Marko looks for imported tags on disk.
+    return (await compileMarko(code, join(WORK, "marko", name), { output: "html" })).code;
+  },
+  async tsrx(code, name) {
+    return (await compileTsrx(code, name)).code;
+  },
   async solid(code, name, data) {
     const result = await transformAsync(asModule(code, data), {
       filename: name,
@@ -109,6 +134,10 @@ let counter = 0;
 async function load(tool, { id, files, data }) {
   const main = mainOf(files);
   const outfile = join(WORK, `${id}-${tool}-${counter++}.mjs`);
+  if (tool === "marko") {
+    mkdirSync(join(WORK, "marko"), { recursive: true });
+    for (const { name, code } of files) writeFileSync(join(WORK, "marko", name), code);
+  }
   await build({
     entryPoints: ["example:main"],
     outfile,
@@ -133,7 +162,7 @@ async function load(tool, { id, files, data }) {
           if (!file) return { errors: [{ text: `${id}/${tool} imports ${path}, which is not one of its files` }] };
           const compile = compilers[tool];
           const contents = compile ? await compile(file.code, path, file.main ? data : {}) : file.main ? asModule(file.code, data) : file.code;
-          return { contents, loader: compile ? "ts" : "tsx", resolveDir: WORK };
+          return { contents, loader: compile && tool !== "tsrx" ? "ts" : "tsx", resolveDir: WORK };
         });
       },
     }],
@@ -177,13 +206,15 @@ const renderers = {
   },
 };
 renderers.native = renderers.react;
+renderers.tsrx = renderers.react;
+renderers.marko = async (template, data) => String(await template.render(data));
 renderers.tiny = async (Component, data) => String(Component(data));
 renderers.ink = async (Component, data) => {
   const [{ renderToString }, { createElement }] = await Promise.all([import("ink"), import("react")]);
   return renderToString(createElement(Component, data)).replace(/[╭╮╰╯─│]|\x1b\[[\d;]*m/g, "");
 };
 
-const templateRenderers = { nunjucks: renderNunjucks, liquid: renderLiquid, handlebars: renderHandlebars };
+const templateRenderers = { nunjucks: renderNunjucks, liquid: renderLiquid, handlebars: renderHandlebars, ejs: renderEjs };
 
 export async function render(tool, job) {
   if (templateRenderers[tool]) return templateRenderers[tool](job);

@@ -31,6 +31,19 @@ expect: |
 ```
 > The wording of the label now exists twice: once in the template, once in the script.
 
+```twig
+<button data-count="1">1 tin</button>
+
+<script>
+  const b = document.querySelector("button");
+  b.addEventListener("click", () => {
+    b.dataset.count++;
+    b.textContent = b.dataset.count + " tins";
+  });
+</script>
+```
+> The wording of the label now exists twice: once in the template, once in the script.
+
 ```liquid
 <button data-count="1">1 tin</button>
 
@@ -45,6 +58,32 @@ expect: |
 > The wording of the label now exists twice: once in the template, once in the script.
 
 ```handlebars
+<button data-count="1">1 tin</button>
+
+<script>
+  const b = document.querySelector("button");
+  b.addEventListener("click", () => {
+    b.dataset.count++;
+    b.textContent = b.dataset.count + " tins";
+  });
+</script>
+```
+> The wording of the label now exists twice: once in the template, once in the script.
+
+```ejs
+<button data-count="1">1 tin</button>
+
+<script>
+  const b = document.querySelector("button");
+  b.addEventListener("click", () => {
+    b.dataset.count++;
+    b.textContent = b.dataset.count + " tins";
+  });
+</script>
+```
+> The wording of the label now exists twice: once in the template, once in the script.
+
+```blade
 <button data-count="1">1 tin</button>
 
 <script>

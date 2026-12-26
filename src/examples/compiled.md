@@ -19,6 +19,13 @@ output += "</p>";
 ```
 > Nunjucks writes JavaScript that glues strings together.
 
+```twig static as=js
+yield "<p class=\"tea\">";
+yield escape(context["name"] ?? null);
+yield "</p>";
+```
+> Twig writes PHP (names shortened). The tags end up as strings that are sent out one after another.
+
 ```liquid static as=js
 [
   { kind: "html", text: '<p class="tea">' },
@@ -35,6 +42,18 @@ output += "</p>";
   + "</p>"
 ```
 > Handlebars writes JavaScript that adds strings together (names shortened).
+
+```ejs static as=js
+__append("<p class=\"tea\">")
+__append(escapeFn( name ))
+__append("</p>")
+```
+> EJS writes JavaScript that adds strings to one long string.
+
+```blade static
+<p class="tea"><?php echo e($name); ?></p>
+```
+> Blade only swaps its own syntax for PHP tags. The markup was never more than text around the code.
 
 ```vue static as=js
 import { createElementBlock, toDisplayString }

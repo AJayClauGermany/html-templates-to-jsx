@@ -12,5 +12,5 @@
   summary: Clicks, changing data, and how React decides what to redraw.
   lessons: [events, state, keys-and-refs]
 - title: Beyond React
-  summary: The same syntax aimed at strings, phones, terminals and video.
-  lessons: [runtimes, beyond-html, whole-grammar, setting-up]
+  summary: The same syntax aimed at strings, phones, terminals and video, and its relatives in other languages.
+  lessons: [runtimes, beyond-html, templates-like-jsx, whole-grammar, setting-up]

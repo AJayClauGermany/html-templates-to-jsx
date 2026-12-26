@@ -19,6 +19,13 @@ expect: |
 ```
 > Two elements side by side is no problem. It's only text.
 
+```twig
+{# Not sent to the browser #}
+<img src="{{ tea.image }}" alt="">
+<h2>{{ tea.name }}</h2>
+```
+> Two elements side by side is no problem. It's only text.
+
 ```liquid
 {% comment %}Not sent{% endcomment %}
 <img src="{{ tea.image }}" alt="">
@@ -30,6 +37,20 @@ expect: |
 {{! Not sent to the browser }}
 <img src="{{tea.image}}" alt="">
 <h2>{{tea.name}}</h2>
+```
+> Two elements side by side is no problem. It's only text.
+
+```ejs
+<%# Not sent to the browser %>
+<img src="<%= tea.image %>" alt="">
+<h2><%= tea.name %></h2>
+```
+> Two elements side by side is no problem. It's only text.
+
+```blade
+{{-- Not sent to the browser --}}
+<img src="{{ $tea->image }}" alt="">
+<h2>{{ $tea->name }}</h2>
 ```
 > Two elements side by side is no problem. It's only text.
 

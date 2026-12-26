@@ -30,6 +30,18 @@ expect: |
 ```
 > An `id` is a name shared with the entire page.
 
+```twig
+<input type="search" id="q">
+<button id="go">Search teas</button>
+
+<script>
+  const input = document.getElementById("q");
+  document.getElementById("go").onclick =
+    () => input.focus();
+</script>
+```
+> An `id` is a name shared with the entire page.
+
 ```liquid
 <input type="search" id="q">
 <button id="go">Search teas</button>
@@ -43,6 +55,30 @@ expect: |
 > An `id` is a name shared with the entire page.
 
 ```handlebars
+<input type="search" id="q">
+<button id="go">Search teas</button>
+
+<script>
+  const input = document.getElementById("q");
+  document.getElementById("go").onclick =
+    () => input.focus();
+</script>
+```
+> An `id` is a name shared with the entire page.
+
+```ejs
+<input type="search" id="q">
+<button id="go">Search teas</button>
+
+<script>
+  const input = document.getElementById("q");
+  document.getElementById("go").onclick =
+    () => input.focus();
+</script>
+```
+> An `id` is a name shared with the entire page.
+
+```blade
 <input type="search" id="q">
 <button id="go">Search teas</button>
 

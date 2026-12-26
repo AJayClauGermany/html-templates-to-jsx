@@ -29,6 +29,18 @@ expect: |
 ```
 > The page names its parent and fills in blocks. Control runs from child to parent.
 
+```twig file=layout.html.twig
+<header>Leaf &amp; Co</header>
+<main>{% block content %}{% endblock %}</main>
+```
+```twig file=page.html.twig main
+{% extends "layout.html.twig" %}
+{% block content %}
+  <h1>{{ tea.name }}</h1>
+{% endblock %}
+```
+> The page names its parent and fills in blocks. Control runs from child to parent.
+
 ```liquid file=layout.liquid
 <header>Leaf &amp; Co</header>
 <main>{{ content }}</main>
@@ -51,6 +63,31 @@ expect: |
 {{/layout}}
 ```
 > A partial block. The page wraps itself in the layout, which is what JSX does.
+
+```ejs file=top.ejs
+<header>Leaf &amp; Co</header>
+<main>
+```
+```ejs file=bottom.ejs
+</main>
+```
+```ejs file=page.ejs main
+<%- include("top") %>
+  <h1><%= tea.name %></h1>
+<%- include("bottom") %>
+```
+> EJS has no layouts, so `<main>` opens in one file and closes in another. JSX doesn't allow half a tag.
+
+```blade file=components/layout.blade.php
+<header>Leaf &amp; Co</header>
+<main>{{ $slot }}</main>
+```
+```blade file=page.blade.php main
+<x-layout>
+  <h1>{{ $tea->name }}</h1>
+</x-layout>
+```
+> The page wraps itself in the layout, as in JSX, and `$slot` is `children`. Older projects use `@extends` and `@section`.
 
 ```vue file=Layout.vue
 <template>

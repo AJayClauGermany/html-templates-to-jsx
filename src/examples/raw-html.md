@@ -14,6 +14,11 @@ expect: |
 ```
 > `safe` marks the string as trusted.
 
+```twig
+<article>{{ post.html|raw }}</article>
+```
+> `raw` marks the string as trusted.
+
 ```liquid
 <article>{{ post.html }}</article>
 ```
@@ -23,6 +28,16 @@ expect: |
 <article>{{{post.html}}}</article>
 ```
 > One extra brace, and easy to miss in review.
+
+```ejs
+<article><%- post.html %></article>
+```
+> A minus instead of an equals sign, and easy to miss in review.
+
+```blade
+<article>{!! $post->html !!}</article>
+```
+> The exclamation marks are the warning. JSX uses a long name for the same purpose.
 
 ```vue
 <article v-html="post.html"></article>

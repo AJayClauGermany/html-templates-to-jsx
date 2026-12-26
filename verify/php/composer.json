@@ -1,0 +1,12 @@
+{
+    "description": "The PHP template engines that npm run verify checks the examples with.",
+    "license": "BSL-1.0",
+    "require": {
+        "php": ">=8.3",
+        "illuminate/config": "^13.49",
+        "illuminate/events": "^13.49",
+        "illuminate/filesystem": "^13.49",
+        "illuminate/view": "^13.49",
+        "twig/twig": "^3.32"
+    }
+}

@@ -5,12 +5,12 @@ import { FRAMEWORK_TOOLS, loadExample, TEMPLATE_TOOLS, TOOLS } from "./_lib/exam
 export const layout = "base.jsx";
 export const title = "Templates to JSX";
 export const summary =
-  "Learn JSX from the templates you already write. Compare Jinja, Nunjucks, Liquid, Handlebars, Vue, Svelte and Astro with React, Preact, Solid and more.";
+  "Learn JSX from the templates you already write. Compare Jinja, Nunjucks, Twig, Liquid, Handlebars, EJS, Blade, Vue, Svelte and Astro with React, Preact, Solid and more.";
 
 const TOOLBOX = [
   ["/cheat-sheet/", "Cheat sheet", "Look up a tag or filter in your template language and copy the JSX."],
   ["/playground/", "Playground", "Type JSX and see the page, the HTML, the compiled calls and the objects."],
-  ["/who-uses-jsx/", "Who uses JSX", "How React, Preact, Solid, Hono, React Native, Motion Canvas and others differ."],
+  ["/who-uses-jsx/", "Who uses JSX", "Web pages, but also PDFs, chat messages, terminals, videos and circuit boards."],
   ["/further-reading/", "Further reading", "The specifications, official docs and articles to go to next."],
 ];
 
@@ -45,7 +45,7 @@ export default ({ course, search }) => {
         </div>
       </div>
       <div class="home-body">
-        <h2 id="lessons">Twenty short lessons</h2>
+        <h2 id="lessons">{course.flatMap((part) => part.lessons).length} short lessons</h2>
         <div class="parts">
           {course.map((part) => {
             const start = number;

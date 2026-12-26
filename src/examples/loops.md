@@ -29,6 +29,17 @@ expect: |
 ```
 > `loop.index` counts from 1. JavaScript counts from 0.
 
+```twig
+<ol>
+  {% for tea in teas %}
+    <li>{{ loop.index }}. {{ tea.name }}</li>
+  {% else %}
+    <li>No teas yet</li>
+  {% endfor %}
+</ol>
+```
+> `loop.index` counts from 1. JavaScript counts from 0.
+
 ```liquid
 <ol>
   {% for tea in teas %}
@@ -57,6 +68,31 @@ Handlebars.registerHelper(
 );
 ```
 > Inside `#each`, bare names mean “on this item”. JSX has no such magic: you name the item yourself.
+
+```ejs
+<ol>
+  <% if (!teas.length) { %>
+    <li>No teas yet</li>
+  <% } %>
+  <% teas.forEach((tea, i) => { %>
+    <li><%= i + 1 %>. <%= tea.name %></li>
+  <% }) %>
+</ol>
+```
+> `forEach` does something for each item. `map` does the same and hands back the results, which is what JSX needs.
+
+```blade
+<ol>
+  @forelse ($teas as $tea)
+    <li>
+      {{ $loop->iteration }}. {{ $tea->name }}
+    </li>
+  @empty
+    <li>No teas yet</li>
+  @endforelse
+</ol>
+```
+> `$loop->iteration` counts from 1, `$loop->index` from 0, like JavaScript.
 
 ```vue
 <ol>

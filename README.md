@@ -1,6 +1,6 @@
 # HTML templates to JSX
 
-A course and reference for people who know HTML templates (Jinja, Nunjucks, Liquid, Handlebars, Vue, Svelte, Astro) and want to read and write JSX.
+A course and reference for people who know HTML templates (Jinja, Nunjucks, Twig, Liquid, Handlebars, EJS, Blade, Vue, Svelte, Astro) and want to read and write JSX.
 
 Most lessons compare three columns: the tool you know, React, and another tool that uses JSX (Solid, Preact, SSX, React Native, Motion Canvas). That way you see which parts belong to JSX and which belong to React.
 
@@ -32,7 +32,16 @@ SITE_URL=https://example.com/learn/ npm run build
 npm run verify
 ```
 
-This renders every compared snippet with its own engine and checks that they all produce the same HTML. Motion Canvas draws no HTML, so its snippets are type-checked instead, and React Native runs through `react-native-web`. The Jinja snippets need Python 3 with `jinja2` installed.
+This renders every compared snippet with its own engine and checks that they all produce the same HTML. Motion Canvas draws no HTML, so its snippets are type-checked instead, and React Native runs through `react-native-web`.
+
+Some engines aren't written in JavaScript. Without them the check still runs, and tells you what it skipped.
+
+| Snippets | Need |
+| --- | --- |
+| Jinja, JinjaX | Python 3.11 or later, and `pip install jinja2 jinjax` |
+| Twig, Blade | PHP 8.3 or later with Composer, and `composer install -d verify/php` |
+
+Snippets marked `static` are shown without being run: compiler output, React Three Fiber, HEEx, templ and tdom.
 
 ## Where things are
 

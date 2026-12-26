@@ -17,6 +17,12 @@ expect: |
 ```
 > Escapes by default through the `autoescape` option.
 
+```twig
+<p>Hello, {{ user.name }}!</p>
+<p>That makes {{ user.cups + 1 }} cups.</p>
+```
+> Escaped by default. As in JSX, you have to ask for the opposite.
+
 ```liquid
 <p>Hello, {{ user.name | escape }}!</p>
 <p>
@@ -35,6 +41,18 @@ Handlebars.registerHelper(
 );
 ```
 > Double braces escape. Any calculation has to be a registered helper.
+
+```ejs
+<p>Hello, <%= user.name %>!</p>
+<p>That makes <%= user.cups + 1 %> cups.</p>
+```
+> `<%=` escapes. Inside it is JavaScript already, so it moves into JSX unchanged.
+
+```blade
+<p>Hello, {{ $user->name }}!</p>
+<p>That makes {{ $user->cups + 1 }} cups.</p>
+```
+> Always escaped. The holes hold PHP: drop the `$`, and `->` becomes a dot.
 
 ```vue
 <p>Hello, {{ user.name }}!</p>

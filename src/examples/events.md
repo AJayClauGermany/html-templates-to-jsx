@@ -31,6 +31,19 @@ expect: |
 ```
 > Two worlds: the template ends on the server, then a script finds its way back to the element.
 
+```twig
+<button>Add {{ tea.name }}</button>
+
+<script>
+  const button =
+    document.querySelector("button");
+  button.addEventListener("click", () => {
+    alert({{ tea.name|json_encode|raw }});
+  });
+</script>
+```
+> Two worlds: the template ends on the server, then a script finds its way back to the element.
+
 ```liquid
 <button>Add {{ tea.name }}</button>
 
@@ -54,6 +67,34 @@ expect: |
     document.querySelector("button");
   button.addEventListener("click", () => {
     alert(button.dataset.tea);
+  });
+</script>
+```
+> Two worlds: the template ends on the server, then a script finds its way back to the element.
+
+```ejs
+<button data-tea="<%= tea.name %>">
+  Add <%= tea.name %>
+</button>
+
+<script>
+  const button =
+    document.querySelector("button");
+  button.addEventListener("click", () => {
+    alert(button.dataset.tea);
+  });
+</script>
+```
+> JavaScript twice, but in two places: the holes run on the server, the script in the browser.
+
+```blade
+<button>Add {{ $tea->name }}</button>
+
+<script>
+  const button =
+    document.querySelector("button");
+  button.addEventListener("click", () => {
+    alert(@json($tea->name));
   });
 </script>
 ```
