@@ -22,6 +22,17 @@ expect: |
 ```
 > Nunjucks runs on JavaScript, so you can already call methods like `toFixed`.
 
+```twig
+{% set total = teas|reduce(
+  (sum, t) => sum + t.price, 0) %}
+<p>
+  {{ teas|map(t => t.name)
+         |join(", ")|upper }}
+</p>
+<p>Total: {{ total|number_format(2) }}</p>
+```
+> Twig has arrow functions, so `map` and `reduce` look almost the same in JavaScript.
+
 ```liquid
 {% assign total = 0 %}
 {% for tea in teas %}
@@ -48,6 +59,27 @@ Handlebars.registerHelper("total", (teas) =>
     .toFixed(2));
 ```
 > You already write the JavaScript. In JSX it moves next to the markup that uses it.
+
+```ejs
+<%
+  const names = teas.map((t) => t.name);
+  const total = teas.reduce(
+    (sum, t) => sum + t.price, 0);
+%>
+<p><%= names.join(", ").toUpperCase() %></p>
+<p>Total: <%= total.toFixed(2) %></p>
+```
+> Line for line what you write in JSX. It only moves out of the hole, above the `return`.
+
+```blade
+@php
+  $names = $teas->pluck("name")->join(", ");
+  $total = $teas->sum("price");
+@endphp
+<p>{{ strtoupper($names) }}</p>
+<p>Total: {{ number_format($total, 2) }}</p>
+```
+> Laravel's collections chain like JavaScript arrays. `pluck` is a `map` that picks one property.
 
 ```vue
 <script setup>

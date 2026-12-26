@@ -27,6 +27,17 @@ expect: |
 ```
 > You are gluing text together, so quotes and stray spaces are your responsibility.
 
+```twig
+<a class="tea tea-{{ tea.kind }}"
+   href="{{ tea.url }}"
+   tabindex="0">{{ tea.name }}</a>
+<button style="color: crimson"
+  {% if tea.soldOut %}disabled{% endif %}>
+  Buy
+</button>
+```
+> You are gluing text together, so quotes and stray spaces are your responsibility.
+
 ```liquid
 <a class="tea tea-{{ tea.kind }}"
    href="{{ tea.url }}"
@@ -48,6 +59,28 @@ expect: |
 </button>
 ```
 > You are gluing text together, so quotes and stray spaces are your responsibility.
+
+```ejs
+<a class="tea tea-<%= tea.kind %>"
+   href="<%= tea.url %>"
+   tabindex="0"><%= tea.name %></a>
+<button style="color: crimson"
+  <%= tea.soldOut ? "disabled" : "" %>>
+  Buy
+</button>
+```
+> The `? :` is the one you'll use in JSX. The quotes around each value are still your job.
+
+```blade
+<a class="tea tea-{{ $tea->kind }}"
+   href="{{ $tea->url }}"
+   tabindex="0">{{ $tea->name }}</a>
+<button style="color: crimson"
+  @disabled($tea->soldOut)>
+  Buy
+</button>
+```
+> `@disabled(…)` does what `disabled={…}` does. There is `@checked`, `@selected`, `@class` and `@style` as well.
 
 ```vue
 <a :class="`tea tea-${tea.kind}`"

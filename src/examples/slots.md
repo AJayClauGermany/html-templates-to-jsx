@@ -46,6 +46,26 @@ expect: |
 ```
 > Blocks are named holes, but a page can extend only one parent.
 
+```twig file=card.html.twig
+<article>
+  <h2>{% block title %}{% endblock %}</h2>
+  {% block body %}{% endblock %}
+  <footer>
+    {% block foot %}{% endblock %}
+  </footer>
+</article>
+```
+```twig file=page.html.twig main
+{% embed "card.html.twig" %}
+  {% block title %}{{ tea.name }}{% endblock %}
+  {% block body %}
+    <p>Fresh and grassy.</p>
+  {% endblock %}
+  {% block foot %}£{{ tea.price }}{% endblock %}
+{% endembed %}
+```
+> `embed` includes a template and fills its blocks on the spot, as often as you like. That's a component with several slots.
+
 ```liquid file=card.liquid
 <article>
   <h2>{{ title }}</h2>
@@ -84,6 +104,41 @@ Handlebars.registerHelper(
 );
 ```
 > One block of markup, plus plain values as arguments.
+
+```ejs file=card.ejs
+<article>
+  <h2><%= title %></h2>
+  <%- body %>
+  <footer><%= foot %></footer>
+</article>
+```
+```ejs file=page.ejs main
+<%- include("card", {
+  title: tea.name,
+  body: "<p>Fresh and grassy.</p>",
+  foot: "£" + tea.price,
+}) %>
+```
+> The markup travels as a string, and the card has to print it unescaped. In JSX markup is a value of its own, so it needs neither.
+
+```blade file=components/card.blade.php
+@props(["title"])
+
+<article>
+  <h2>{{ $title }}</h2>
+  {{ $slot }}
+  <footer>{{ $foot }}</footer>
+</article>
+```
+```blade file=page.blade.php main
+<x-card :title="$tea->name">
+  <p>Fresh and grassy.</p>
+  <x-slot:foot>
+    £{{ $tea->price }}
+  </x-slot:foot>
+</x-card>
+```
+> A named slot becomes an ordinary prop.
 
 ```vue file=Card.vue
 <template>

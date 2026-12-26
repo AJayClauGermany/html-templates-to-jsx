@@ -17,8 +17,11 @@ export const EXAMPLES_DIR = join(import.meta.dirname, "../examples");
 export const TOOLS = {
   jinja: { name: "Jinja", lane: "known", lang: "jinja", file: "page.html" },
   nunjucks: { name: "Nunjucks", lane: "known", lang: "nunjucks", file: "page.njk" },
+  twig: { name: "Twig", lane: "known", lang: "twig", file: "page.html.twig" },
   liquid: { name: "Liquid", lane: "known", lang: "liquid", file: "page.liquid" },
   handlebars: { name: "Handlebars", lane: "known", lang: "handlebars", file: "page.hbs" },
+  ejs: { name: "EJS", lane: "known", lang: "ejs", file: "page.ejs" },
+  blade: { name: "Blade", lane: "known", lang: "blade", file: "page.blade.php" },
   vue: { name: "Vue", lane: "known", lang: "vue", file: "Page.vue" },
   svelte: { name: "Svelte", lane: "known", lang: "svelte", file: "Page.svelte" },
   astro: { name: "Astro", lane: "known", lang: "astro", file: "Page.astro" },
@@ -32,9 +35,15 @@ export const TOOLS = {
   // Shown on their own, not in the three-lane comparison.
   ink: { name: "Ink", lane: "none", lang: "jsx", file: "card.jsx" },
   three: { name: "React Three Fiber", lane: "none", lang: "jsx", file: "tin.jsx" },
+  jinjax: { name: "JinjaX", lane: "none", lang: "jinja", file: "Page.jinja" },
+  heex: { name: "HEEx", lane: "none", lang: "heex", file: "page.html.heex" },
+  templ: { name: "templ", lane: "none", lang: "templ", file: "page.templ" },
+  tdom: { name: "tdom", lane: "none", lang: "python", file: "page.py" },
+  marko: { name: "Marko", lane: "none", lang: "marko", file: "page.marko" },
+  tsrx: { name: "TSRX", lane: "none", lang: "tsrx", file: "Page.tsrx" },
 };
 
-export const TEMPLATE_TOOLS = ["jinja", "nunjucks", "liquid", "handlebars"];
+export const TEMPLATE_TOOLS = ["jinja", "nunjucks", "twig", "liquid", "handlebars", "ejs", "blade"];
 export const FRAMEWORK_TOOLS = ["vue", "svelte", "astro"];
 export const BEYOND_TOOLS = ["preact", "solid", "ssx", "hono", "native", "motion"];
 

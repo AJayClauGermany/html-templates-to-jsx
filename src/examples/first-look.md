@@ -25,6 +25,15 @@ expect: |
 ```
 > An HTML file. The code lives in the holes.
 
+```twig
+<ul class="teas">
+  {% for tea in teas %}
+    <li>{{ tea.name }}, £{{ tea.price }}</li>
+  {% endfor %}
+</ul>
+```
+> An HTML file. The code lives in the holes.
+
 ```liquid
 <ul class="teas">
   {% for tea in teas %}
@@ -42,6 +51,24 @@ expect: |
 </ul>
 ```
 > An HTML file. The code lives in the holes.
+
+```ejs
+<ul class="teas">
+  <% teas.forEach((tea) => { %>
+    <li><%= tea.name %>, £<%= tea.price %></li>
+  <% }) %>
+</ul>
+```
+> Still an HTML file, but the holes already hold plain JavaScript.
+
+```blade
+<ul class="teas">
+  @foreach ($teas as $tea)
+    <li>{{ $tea->name }}, £{{ $tea->price }}</li>
+  @endforeach
+</ul>
+```
+> An HTML file. The code lives in the holes and in words that start with `@`.
 
 ```vue
 <ul class="teas">

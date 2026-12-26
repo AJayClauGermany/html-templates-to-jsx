@@ -23,6 +23,16 @@ expect: |
 ```
 > The included file sees every variable the page has.
 
+```twig file=price.html.twig
+<span class="price">£{{ amount }}</span>
+```
+```twig file=page.html.twig main
+<h2>{{ tea.name }}</h2>
+{% include "price.html.twig"
+  with { amount: tea.price } only %}
+```
+> `only` hides the page's other variables. A component always works that way.
+
 ```liquid file=price.liquid
 <span class="price">£{{ amount }}</span>
 ```
@@ -40,6 +50,28 @@ expect: |
 {{> price amount=tea.price}}
 ```
 > Partials are registered by name somewhere in your setup code.
+
+```ejs file=price.ejs
+<span class="price">£<%= amount %></span>
+```
+```ejs file=page.ejs main
+<h2><%= tea.name %></h2>
+<%- include("price", {
+  amount: tea.price,
+}) %>
+```
+> A function call with one object, which is exactly what a JSX tag compiles to. `<%-` prints its HTML unescaped.
+
+```blade file=components/price.blade.php
+@props(["amount"])
+
+<span class="price">£{{ $amount }}</span>
+```
+```blade file=page.blade.php main
+<h2>{{ $tea->name }}</h2>
+<x-price :amount="$tea->price" />
+```
+> Already a tag with attributes. The colon says “what follows is PHP”, where JSX uses braces.
 
 ```vue file=Price.vue
 <script setup>

@@ -29,6 +29,18 @@ expect: |
 ```
 > A statement: it switches output on and off.
 
+```twig
+{% if tea.onSale %}
+  <strong>Sale</strong>
+{% endif %}
+{% if tea.stock > 0 %}
+  <p>Only {{ tea.stock }} left</p>
+{% else %}
+  <p>Sold out</p>
+{% endif %}
+```
+> A statement: it switches output on and off. Twig also has `? :`, which is what JSX uses.
+
 ```liquid
 {% if tea.onSale %}
   <strong>Sale</strong>
@@ -52,6 +64,30 @@ expect: |
 {{/if}}
 ```
 > `#if` takes a value, not a comparison. JSX lets you write the comparison in place.
+
+```ejs
+<% if (tea.onSale) { %>
+  <strong>Sale</strong>
+<% } %>
+<% if (tea.stock > 0) { %>
+  <p>Only <%= tea.stock %> left</p>
+<% } else { %>
+  <p>Sold out</p>
+<% } %>
+```
+> The condition can stay as it is. Only the `if` around it has to become something that *produces* a value.
+
+```blade
+@if ($tea->onSale)
+  <strong>Sale</strong>
+@endif
+@if ($tea->stock > 0)
+  <p>Only {{ $tea->stock }} left</p>
+@else
+  <p>Sold out</p>
+@endif
+```
+> A statement: it switches output on and off.
 
 ```vue
 <strong v-if="tea.onSale">Sale</strong>

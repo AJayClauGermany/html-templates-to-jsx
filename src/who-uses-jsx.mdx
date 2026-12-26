@@ -6,7 +6,7 @@ summary: The same tags mean different things in different places. This page is f
 
 ## Ask these four questions
 
-1. **What does a tag become?** A description to compare later, a string of HTML, or a real thing straight away.
+1. **What does a tag become?** A description to compare later, a string of HTML, some data, or a real thing straight away.
 2. **How often does a component run?** Once, or again after each change.
 3. **What are the lowercase tags?** HTML, or something else.
 4. **`class` or `className`?** This one is a matter of taste, but it's the first thing you notice.
@@ -19,6 +19,7 @@ summary: The same tags mean different things in different places. This page is f
 | [Preact](https://preactjs.com/) | An object, as in React | After each change of its state | Either |
 | [Solid](https://docs.solidjs.com/) | A real DOM element | Once | `class` |
 | [Vue with JSX](https://vuejs.org/guide/extras/render-function.html) | An object that Vue compares | The setup once, the render function after each change | `class` |
+| [Remix 3](https://docs.remix.run/rendering-ui/) | An object that Remix compares. No longer React | The setup once, the function it returns after each `handle.update()` | Either |
 | [Qwik](https://qwik.dev/docs/components/overview/) | An object. Code loads only when needed | As needed, starting on the server | `class` |
 
 ## For HTML on a server or at build time
@@ -29,22 +30,69 @@ These print once. There are no events and no state, so they're the closest thing
 | --- | --- | --- |
 | [SSX](https://github.com/lumeland/ssx) | Lume sites like this one | `async` components, plain HTML names, raw HTML as a child |
 | [Hono JSX](https://hono.dev/docs/guides/jsx) | Answering web requests | `async` components, streaming, and a small client version |
+| [Kita](https://kitajs.org/) | Fast HTML strings on any server | **Doesn't escape text** unless you add the `safe` attribute |
 | [React Email](https://react.email/) | HTML emails | Real React underneath, with components for old mail programs |
 | [Satori](https://github.com/vercel/satori) | Turning JSX into SVG, often for link previews | Understands a part of CSS, mainly flexbox |
 
 ## For things that aren't web pages
 
-| | Lowercase tags | Is it React? |
+| | Makes | Lowercase tags | Is it React? |
+| --- | --- | --- | --- |
+| [React Native](https://reactnative.dev/) | Phone apps | None. You import `View`, `Text` and so on | Yes |
+| [Raycast](https://developers.raycast.com/) | Extensions for the Raycast launcher | None. You import `List`, `Detail`, `Action` and so on | Yes |
+| [Ink](https://github.com/vadimdemedes/ink) | Terminal programs | None. You import `Box` and `Text` | Yes |
+| [OpenTUI](https://opentui.com/) | Terminal programs | Its own, such as `box`, `text` and `input` | React or Solid, as you like |
+| [react-pdf](https://react-pdf.org/) | PDF files | None. You import `Document`, `Page`, `Text` and so on | Yes |
+| [React Three Fiber](https://r3f.docs.pmnd.rs/) | 3D scenes | three.js classes such as `mesh` | Yes |
+| [tscircuit](https://docs.tscircuit.com/) | Circuit boards | Electronic parts such as `resistor`, `chip` and `trace` | Yes |
+| [Remotion](https://www.remotion.dev/) | Videos | HTML, filmed frame by frame | Yes |
+| [Motion Canvas](https://motioncanvas.io/) | Videos | None. You import `Circle`, `Txt` and so on | No, only the syntax |
+
+## For data and text
+
+Nothing is drawn here. The tags are a readable way to write down something nested, and the result is sent to another program.
+
+| | A tag becomes | Good to know |
 | --- | --- | --- |
-| [React Native](https://reactnative.dev/) | None. You import `View`, `Text` and so on | Yes |
-| [Ink](https://github.com/vadimdemedes/ink) | None. You import `Box` and `Text` | Yes |
-| [React Three Fiber](https://r3f.docs.pmnd.rs/) | three.js classes such as `mesh` | Yes |
-| [Remotion](https://www.remotion.dev/) | HTML, filmed frame by frame | Yes |
-| [Motion Canvas](https://motioncanvas.io/) | None. You import `Circle`, `Txt` and so on | No, only the syntax |
+| [Chat SDK](https://chat-sdk.dev/docs/cards) | A card in a chat message | The same card works in Slack, Teams, Discord and others |
+| [jsx-slack](https://github.com/yhatt/jsx-slack) | The JSON that Slack wants for a message | Accepts HTML tags such as `b` and `ul` for formatting. Last release in 2024 |
+| [prompt-tsx](https://code.visualstudio.com/api/extension-guides/ai/prompt-tsx) | A prompt for a language model | Each part has a `priority`. The least important go first when space runs out |
+
+This is what `<b>` turns into when jsx-slack is the runtime:
+
+```jsx
+/** @jsxImportSource jsx-slack */
+import { Blocks, Section } from "jsx-slack";
+
+<Blocks>
+  <Section><b>Sencha</b> is ready</Section>
+</Blocks>
+```
+
+```json
+[
+  {
+    "type": "section",
+    "text": {
+      "type": "mrkdwn",
+      "text": "*Sencha* is ready",
+      "verbatim": true
+    }
+  }
+]
+```
+
+## For writing other components
+
+**[Mitosis](https://mitosis.builder.io/)** never runs your JSX. It reads it and writes the same component for React, Vue, Svelte, Solid, Angular and others. Design systems use it to support many frameworks from one source. To make that possible, it allows only a part of what JSX can do.
 
 ## Relatives of JSX
+
+[Templates that already look like JSX](/lessons/templates-like-jsx/) shows some of these side by side.
 
 - **[MDX](https://mdxjs.com/).** Markdown in which you can use JSX tags. The lessons here are MDX files.
 - **[Astro files](https://docs.astro.build/en/basics/astro-syntax/).** Look like JSX between the tags but are templates. They use HTML's attribute names, allow several roots, and run once on the server.
 - **[htm](https://github.com/developit/htm).** Nearly the same syntax inside a template literal, so it works in a browser without a build step.
+- **[TSRX](https://tsrx.dev/).** JSX with `@if` and `@for` blocks. Compiles to React and others. Still young.
+- **[Marko](https://markojs.com/).** HTML with components, in which `<if>` and `<for>` are tags.
 - **[Svelte](https://svelte.dev/docs/svelte/basic-markup) and [Vue templates](https://vuejs.org/guide/essentials/template-syntax.html).** Not JSX. They're HTML with additions, and both have their own compiler.

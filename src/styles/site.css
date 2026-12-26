@@ -143,7 +143,9 @@ figcaption { font-weight: 700; margin-bottom: 0.5rem; }
 
 /* The chosen tool is an attribute on <html>, set before first paint. */
 [data-known="jinja"] [data-tool="jinja"], [data-known="nunjucks"] [data-tool="nunjucks"],
-[data-known="liquid"] [data-tool="liquid"], [data-known="handlebars"] [data-tool="handlebars"],
+[data-known="twig"] [data-tool="twig"], [data-known="liquid"] [data-tool="liquid"],
+[data-known="handlebars"] [data-tool="handlebars"], [data-known="ejs"] [data-tool="ejs"],
+[data-known="blade"] [data-tool="blade"],
 [data-known="vue"] [data-tool="vue"], [data-known="svelte"] [data-tool="svelte"],
 [data-known="astro"] [data-tool="astro"],
 [data-beyond="preact"] [data-tool="preact"], [data-beyond="solid"] [data-tool="solid"],

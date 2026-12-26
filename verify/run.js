@@ -8,7 +8,7 @@
 import { mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { loadAllExamples, TOOLS } from "../src/_lib/examples.js";
-import { render, renderAllJinja, typecheckMotion } from "./engines.js";
+import { BATCHES, render, renderBatch, typecheckMotion } from "./engines.js";
 import { normalize } from "./html.js";
 
 const WORK = join(import.meta.dirname, "../.verify");
@@ -36,19 +36,22 @@ const jobs = examples.flatMap((example) =>
 );
 const runnable = jobs.filter((job) => !job.static);
 
-const jinja = runnable.filter(({ tool }) => tool === "jinja");
-if (jinja.length) {
-  const results = renderAllJinja(jinja);
-  if (results.unavailable) skipped.push(`Jinja, ${jinja.length} examples: ${results.unavailable} (pip install jinja2)`);
-  else {
-    results.forEach(({ html, error }, index) => {
-      if (error) failures.push(`${jinja[index].id} / Jinja\n    ${error}`);
-      else check(jinja[index].example, "jinja", html);
-    });
+for (const [batchTool, { hint }] of Object.entries(BATCHES)) {
+  const batch = runnable.filter(({ tool }) => tool === batchTool);
+  if (!batch.length) continue;
+  const { name } = TOOLS[batchTool];
+  const results = renderBatch(batchTool, batch);
+  if (results.unavailable) {
+    skipped.push(`${name}, ${batch.length} examples: ${results.unavailable} (${hint})`);
+    continue;
   }
+  results.forEach(({ html, error }, index) => {
+    if (error) failures.push(`${batch[index].id} / ${name}\n    ${error}`);
+    else check(batch[index].example, batchTool, html);
+  });
 }
 
-for (const job of runnable.filter(({ tool }) => tool !== "jinja" && tool !== "motion")) {
+for (const job of runnable.filter(({ tool }) => !(tool in BATCHES) && tool !== "motion")) {
   try {
     check(job.example, job.tool, await render(job.tool, job));
   } catch (error) {
@@ -74,5 +77,5 @@ if (motion.length) {
 
 for (const failure of failures) console.error(`✗ ${failure}\n`);
 for (const skip of skipped) console.warn(`! Skipped ${skip}`);
-console.log(`${passed} snippets passed, ${failures.length} failed, ${jobs.length - runnable.length} shown as compiler output only.`);
+console.log(`${passed} snippets passed, ${failures.length} failed, ${jobs.length - runnable.length} shown without being run.`);
 process.exit(failures.length ? 1 : 0);

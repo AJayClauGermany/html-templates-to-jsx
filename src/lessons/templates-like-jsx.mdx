@@ -1,0 +1,94 @@
+---
+title: Templates that already look like JSX
+summary: Many template languages have moved towards tags with attributes and children. If you can't switch to JavaScript, one of them may bring you most of the way.
+reading:
+  - title: JinjaX
+    url: https://jinjax.scaletti.dev/
+    note: Components for Jinja, one template at a time.
+  - title: Components and HEEx
+    url: https://phoenix.hexdocs.pm/components.html
+    note: The chapter from the Phoenix guides.
+  - title: templ
+    url: https://templ.guide/
+    note: Components for Go, with a compiler and editor support.
+  - title: tdom
+    url: https://github.com/t-strings/tdom
+    note: Built on Python's t-strings. It's young, and the authors say so.
+  - title: Marko
+    url: https://markojs.com/
+    note: HTML with components and state, compiled to small scripts.
+  - title: TSRX specification
+    url: https://tsrx.dev/specification
+    note: Still a draft, so details may change.
+---
+
+You may not be free to drop your template language. The site is written in Python, PHP, Go or Elixir, and it's staying that way. But the ideas of the last lessons have spread: a partial used as a tag, attributes instead of a list of variables, content between the tags.
+
+Every example here prints the same card. This is how it looks in JSX, for comparison:
+
+<Example example="lookalikes" tool="react" />
+
+## The ones on your menu
+
+Two of the languages in this course are already close. **Blade** has `<x-card>` with attributes and slots. **Twig** has `embed`, and Symfony adds [Twig components](https://symfony.com/bundles/ux-twig-component/current/index.html), which can be written as `<twig:Card>`. Pick either from the menu at the top and look at [Layouts, blocks and slots](/lessons/children/) again.
+
+## JinjaX: Jinja with components
+
+<Example example="lookalikes" tool="jinjax" />
+
+This is the smallest step for a project that uses Jinja. The loop and the filters are the ones you know. New are the tag with a capital letter, `{#def … #}` for the props, and `content`, which is `children` under another name.
+
+Django has the same idea in [Cotton](https://django-cotton.com/) (`<c-card>`).
+
+## HEEx: Elixir's Phoenix
+
+<Example example="lookalikes" tool="heex" />
+
+One pair of braces, for text and for attributes, just like JSX. The dot in `<.card>` marks a component, where JSX uses a capital letter. `:for` sits on the tag, as in Vue, and `<:foot>` is a named slot.
+
+## templ: Go
+
+<Example example="lookalikes" tool="templ" />
+
+Here the file is code on the outside, as in JSX. A component is a function with typed arguments, so a missing one stops the build. You call it with `@Card(…)` instead of a tag, and `for` is Go's own `for`, written straight between the tags.
+
+## tdom: Python
+
+<Example example="lookalikes" tool="tdom" />
+
+Python 3.14 added *t-strings*. They look like f-strings but keep the text and the values apart, so a library can escape the values. That makes markup a value in Python too. You can store it in a variable, put it in a list or pass it as an argument, and there's nothing left for a template language to do. [htm](https://github.com/developit/htm) does the same with JavaScript's template literals.
+
+## Marko: HTML first, but with components
+
+<Example example="lookalikes" tool="marko" />
+
+Marko is for JavaScript, like JSX, but starts from HTML. Conditions and loops are tags, `<if>` and `<for>`. `|tea|` names what the loop hands to its content, and `<@foot>` is a named slot.
+
+## TSRX: JSX with blocks
+
+<Example example="lookalikes" tool="tsrx" />
+
+This one comes from the other direction. It takes JSX and gives it back the `@if`, `@for` and `@empty` that template languages always had. It compiles to React, among others. If `map` and `? :` are what bothers you about JSX, you aren't alone.
+
+## The same three ideas
+
+| | A component | Its content | A loop |
+| --- | --- | --- | --- |
+| **JSX** | `<Card title={t}>` | `{children}` | `{teas.map(…)}` |
+| **Blade** | `<x-card :title="$t">` | `{{ $slot }}` | `@foreach (…)` |
+| **JinjaX** | `<Card title={{ t }}>` | `{{ content }}` | `{% for … %}` |
+| **HEEx** | `<.card title={@t}>` | `{render_slot(…)}` | `:for={…}` |
+| **templ** | `@Card(t) { … }` | `{ children... }` | `for … { … }` |
+| **tdom** | `<{Card} title={t}>` | `{children}` | `[… for …]` |
+| **Marko** | `<Card title=t>` | `<${input.content}/>` | `<for of=teas>` |
+| **TSRX** | `<Card title={t}>` | `{children}` | `@for (…) { … }` |
+
+They differ most in the last column. The first two are nearly the same everywhere, and those take the longest to get used to. Once you think in components, props and children, moving to JSX is mostly a matter of spelling.
+
+## Moving a project in small steps
+
+1. **Turn includes into components** in the language you have. Give each one a list of arguments, and stop relying on the page's variables.
+2. **Turn layouts into wrappers.** Let the page use the layout, not the other way round.
+3. **Move logic out of the markup**, to the top of the file or into the code that calls the template.
+
+After that, a component converts to JSX with the six steps from [Convert a whole template](/lessons/convert-a-template/). And if you never do convert it, the templates are better for it anyway.

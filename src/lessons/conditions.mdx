@@ -67,13 +67,14 @@ Change `stock` to 3 and then to 30. The variable `hint` holds either some markup
 
 If you copy a condition from a template, check these. The same words can give a different answer.
 
-| Value | Jinja | Liquid | JavaScript (JSX, Nunjucks) |
-| --- | --- | --- | --- |
-| `0` | false | **true** | false |
-| `""` | false | **true** | false |
-| Empty list `[]` | **false** | true | true |
+| Value | Jinja | Twig, Blade | Liquid | JavaScript (JSX, Nunjucks, EJS) |
+| --- | --- | --- | --- | --- |
+| `0` | false | false | **true** | false |
+| `""` | false | false | **true** | false |
+| `"0"` | true | **false** | true | true |
+| Empty list `[]` | **false** | **false** | true | true |
 
-The last row catches people coming from Jinja: `{% if teas %}` becomes `teas.length > 0`.
+The last row catches people coming from Jinja and Twig: `{% if teas %}` becomes `teas.length > 0`. In Blade it depends: an empty array is false, but Laravel's collections are objects and always true.
 
 ## Conditional classes
 
