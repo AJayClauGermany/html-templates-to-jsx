@@ -1,0 +1,85 @@
+---
+title: Loops
+summary: A list of data goes in, a list of markup comes out. The tool for that is an array method called map.
+reading:
+  - title: Rendering lists
+    url: https://react.dev/learn/rendering-lists
+    note: Covers map, filter and keys with exercises.
+  - title: Array.prototype.map
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map
+    note: The full reference on MDN, including the index argument.
+  - title: For in Solid
+    url: https://docs.solidjs.com/reference/solid-js/components-jsx/for
+    note: Why Solid prefers a component over map.
+---
+
+A `{% for %}` block repeats its output. JSX builds a list of elements instead, and prints the list.
+
+<Compare example="loops" />
+
+<JavaScript title="arrow functions and map">
+An arrow function is a short way to write a function. These two do the same:
+
+```js
+function shout(tea) { return tea.toUpperCase(); }
+const shout = (tea) => tea.toUpperCase();
+```
+
+`map` calls a function on every item and collects the answers in a new list:
+
+```js
+["sencha", "assam"].map((tea) => tea.toUpperCase());
+// ["SENCHA", "ASSAM"]
+```
+</JavaScript>
+
+Read `teas.map((tea) => <li>…</li>)` as “for each tea, make an `<li>`”. `(tea) =>` does the job of `for tea in`, and the closing `)` does the job of `{% endfor %}`.
+
+<Pitfall>
+Round brackets after the arrow return the markup. Curly braces start a function body, which needs its own `return`. Mix them up and you get an empty list with no error.
+
+`(tea) => (<li />)` works. `(tea) => { return <li /> }` works. `(tea) => { <li /> }` prints nothing.
+</Pitfall>
+
+## Skipping, sorting and limiting
+
+The options on a `for` tag are array methods too, and you can chain them before the `map`.
+
+| Template | JavaScript |
+| --- | --- |
+| `{% for t in teas if t.stock %}` (Jinja) | `teas.filter((t) => t.stock)` |
+| `{% for t in teas limit: 3 %}` (Liquid) | `teas.slice(0, 3)` |
+| `teas \| sort(attribute="name")` | `teas.toSorted((a, b) => a.name.localeCompare(b.name))` |
+| `{% for t in teas \| reverse %}` | `teas.toReversed()` |
+| `{% for i in range(3) %}` | `[0, 1, 2]` or `Array.from({ length: 3 })` |
+| `{% for key, value in tea.items() %}` | `Object.entries(tea).map(([key, value]) => …)` |
+| `loop.last` | `i === teas.length - 1` |
+| `{% break %}` (Liquid) | Filter or slice first |
+
+<Try>
+```jsx
+export default function App() {
+  const teas = [
+    { id: 1, name: "Sencha", stock: 3 },
+    { id: 2, name: "Assam", stock: 0 },
+    { id: 3, name: "Chai", stock: 8 },
+  ];
+
+  return (
+    <ul>
+      {teas
+        .filter((tea) => tea.stock > 0)
+        .map((tea) => (
+          <li key={tea.id}>{tea.name}</li>
+        ))}
+    </ul>
+  );
+}
+```
+</Try>
+
+## What the key is for
+
+`key` never reaches your HTML. It tells React which item is which when the list changes later, so that it can move an existing row and keep what's typed in it. Use something from your data that stays the same, such as an id.
+
+Leave it out and React still renders, with a warning in the console. Tools that print HTML once, such as SSX and Astro, have no use for it. The lesson on [keys and refs](/lessons/keys-and-refs/) shows what goes wrong without one.

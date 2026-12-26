@@ -1,0 +1,87 @@
+---
+title: Keys, refs and effects
+summary: Two attributes that aren't ordinary props, and a way to reach the world outside your markup.
+reading:
+  - title: Preserving and resetting state
+    url: https://react.dev/learn/preserving-and-resetting-state
+    note: What React uses position and keys for.
+  - title: Manipulating the DOM with refs
+    url: https://react.dev/learn/manipulating-the-dom-with-refs
+    note: When to use a ref, and when not to.
+  - title: You might not need an effect
+    url: https://react.dev/learn/you-might-not-need-an-effect
+    note: Worth reading before you write your second useEffect.
+---
+
+## Key: which row is this?
+
+After a change, React has the old list and the new list. Without further help it matches them by position: first with first, second with second.
+
+Type a note next to Sencha, then add a tea on top.
+
+<Try>
+```jsx
+import { useState } from "react";
+
+export default function App() {
+  const [teas, setTeas] = useState(["Sencha", "Assam"]);
+
+  return (
+    <>
+      <button onClick={() => setTeas(["Chai", ...teas])}>
+        Add Chai on top
+      </button>
+      <ul>
+        {teas.map((tea, i) => (
+          <li key={i}>
+            {tea} <input placeholder="Your note" />
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+```
+</Try>
+
+The note stayed in the first row and now belongs to Chai. Change `key={i}` to `key={tea}`, try once more, and the note moves along with Sencha.
+
+So a good key says *which item this is*, not where it stands. An id from your data is ideal. The index is fine for a list that never changes order.
+
+`key` is read by React itself. Your component doesn't receive it, so pass the id again under another name if you need it.
+
+## Ref: give me the real element
+
+Now and then you need the actual DOM element: to focus a field, play a video or measure a box. `ref` hands it to you.
+
+<Compare example="refs" />
+
+In React, `useRef` creates a small box, `{ current: null }`. React fills in `current` when the element exists, so read it in event handlers and effects, not while rendering.
+
+Use refs for things that markup can't express. If you catch yourself changing text or classes through a ref, that belongs in state.
+
+## Effects: after the page is up to date
+
+A component should only compute markup. Anything that touches the outside world, such as a timer, a subscription or a chart library, goes in an *effect*, which runs after the page was updated.
+
+<Try>
+```jsx
+import { useEffect, useState } from "react";
+
+export default function Timer() {
+  const [seconds, setSeconds] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(
+      () => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return <p>Steeping for {seconds} s</p>;
+}
+```
+</Try>
+
+The function you return cleans up. The list at the end says when to run again: `[]` means only once, and `[tea.id]` means whenever that id changes.
+
+If you know Vue or Svelte, this corresponds to `watch` with `onMounted`, or to `$effect`. In Solid it's `createEffect`, which works out its own dependencies.

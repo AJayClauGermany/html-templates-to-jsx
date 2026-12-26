@@ -1,0 +1,101 @@
+---
+title: State, and how React redraws
+summary: In React you never change the page. You change the data, React calls your function again, and works out what to update.
+reading:
+  - title: "State: a component's memory"
+    url: https://react.dev/learn/state-a-components-memory
+    note: The best next step if React is where you're going.
+  - title: Render and commit
+    url: https://react.dev/learn/render-and-commit
+    note: What happens between setCount and the pixels, step by step.
+  - title: Reactivity in Solid
+    url: https://docs.solidjs.com/concepts/reactivity
+    note: The other approach, explained by the people who chose it.
+  - title: Signals in Preact
+    url: https://preactjs.com/guide/v11/signals
+    note: How to get the signals approach in Preact.
+---
+
+<Compare example="state" />
+
+In the template version, the script reaches into the page and changes it. It has to repeat how the label is worded, and even has a mistake waiting to happen: change the wording in one place and the other is wrong.
+
+In the JSX version nobody touches the page. The component describes how the button looks *for any count*. Something else makes sure the page matches.
+
+## What React does on a click
+
+1. Your handler calls `setCount(2)`. React stores the 2.
+2. React calls `Quantity()` again, from the top. This time `useState` hands back 2.
+3. You return new elements, which are only small objects, so this is cheap.
+4. React compares them with the previous ones and finds that one piece of text changed.
+5. It changes that text in the page and leaves everything else alone.
+
+Calling your function to get fresh elements is called *rendering*. Think of a template that is rendered again after each change, except that only the differences reach the page.
+
+<JavaScript title="array destructuring">
+`useState` returns a list of two things: the current value, and a function to change it. The square brackets give them names by position:
+
+```js
+const [count, setCount] = useState(1);
+// the same as
+const pair = useState(1);
+const count = pair[0];
+const setCount = pair[1];
+```
+</JavaScript>
+
+<Try>
+```jsx
+import { useState } from "react";
+
+export default function App() {
+  const [teas, setTeas] = useState(["Sencha"]);
+
+  function add(event) {
+    event.preventDefault();
+    const name = new FormData(event.target).get("tea");
+    setTeas([...teas, name]);
+    event.target.reset();
+  }
+
+  return (
+    <>
+      <form onSubmit={add}>
+        <input name="tea" placeholder="Another tea" />{" "}
+        <button>Add</button>
+      </form>
+      <ul>
+        {teas.map((tea, i) => <li key={i}>{tea}</li>)}
+      </ul>
+      <p>{teas.length} in total</p>
+    </>
+  );
+}
+```
+</Try>
+
+Nothing in `add` mentions the list or the total. They're correct because they are computed from `teas` on every render.
+
+## This is React's idea, not JSX's
+
+JSX says nothing about updates. Below is the same button in three real libraries. Click each a few times and watch the counter.
+
+<Island name="rerender" />
+
+React and Preact call the function again and compare. Solid runs it once, notes which holes read `count()`, and later updates only those. The markup is nearly identical. What happens afterwards isn't, and this is why the JSX dialects differ in small ways:
+
+- `count` in React is a plain number, a snapshot for this render. `count()` in Solid is a call that fetches the latest value.
+- React code can freely compute things above the `return`, because that code runs each time. In Solid it would run once, so you wrap it in a function.
+- Destructuring props is normal in React. In Solid it reads the value once and loses the connection.
+
+<Pitfall>
+Changing data directly doesn't work: after `teas.push("Assam")` React sees the same list as before and does nothing. Make a new one: `setTeas([...teas, "Assam"])`. For objects it's `setTea({ ...tea, price: 9 })`.
+</Pitfall>
+
+<Pitfall>
+After `setCount(5)`, the variable `count` still has its old value until the next render. It's a `const` in a function call that is still running.
+</Pitfall>
+
+## Hooks in one paragraph
+
+Functions that start with `use` are *hooks*. They connect a component to something React keeps for it between renders. React tells them apart by the order in which you call them, so call them at the top of the component and never inside a condition or loop. Hooks belong to React and Preact. They aren't part of JSX either.

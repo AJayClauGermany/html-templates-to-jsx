@@ -1,0 +1,77 @@
+---
+title: Printing values
+summary: One pair of braces, always escaped. What matters is which values print something, which print nothing, and which cause an error.
+reading:
+  - title: JavaScript in JSX with curly braces
+    url: https://react.dev/learn/javascript-in-jsx-with-curly-braces
+    note: The same topic from React's side.
+  - title: Expressions and operators
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Expressions_and_operators
+    note: MDN's guide to everything that can go between the braces.
+---
+
+<Compare example="values" />
+
+## Only expressions fit
+
+The braces accept an *expression*: a piece of code that has a value. `user.name`, `2 + 2` and `teas.length` are expressions. `if`, `for` and `const` are *statements*: they do something but have no value, so they can't go between braces.
+
+If you could write it after `const x =`, you can write it between braces.
+
+## What gets printed
+
+Template engines print something for almost any value. JSX is pickier.
+
+| You write | React prints |
+| --- | --- |
+| `{"text"}`, `{42}` | The text or number |
+| `{true}`, `{false}`, `{null}`, `{undefined}` | Nothing |
+| `{0}` | `0` |
+| `{["a", "b"]}` | `ab`, one item after another |
+| `{<b>hi</b>}` | The element |
+| `{{ name: "Ada" }}` | An error: “Objects are not valid as a React child” |
+| `{new Date()}` | The same error. Call `.toLocaleDateString()` first |
+
+Printing nothing for `false` looks strange now, but it's what makes [conditions](/lessons/conditions/) so short.
+
+This table is React's behaviour, not a law of JSX. Preact prints nothing for an object where React stops with an error, and SSX prints the word `true`.
+
+<Try>
+```jsx
+export default function App() {
+  const user = { name: "Ada", cups: 3 };
+
+  return (
+    <ul>
+      <li>{user.name}</li>
+      <li>{user.cups * 2}</li>
+      <li>[{false}{null}{undefined}]</li>
+      <li>{"<b>escaped</b>"}</li>
+    </ul>
+  );
+}
+```
+</Try>
+
+<Pitfall>
+Two pairs of braces, `{{ user.name }}`, is a habit that will follow you for weeks. The outer pair opens the hole and the inner pair starts a JavaScript object, so you get a syntax error. When you do see `{{ }}` in working JSX, it is an object being passed, as in `style={{ color: "red" }}`.
+</Pitfall>
+
+<Pitfall>
+A price like `${price}` prints a dollar sign followed by the price, which may be just what you wanted. The dollar is ordinary text here. It only has a special meaning between backticks, as below.
+</Pitfall>
+
+<JavaScript title="template literals">
+Text between backticks can have holes too, written `${ }`.
+
+```js
+const tea = "Sencha";
+const text = `One tin of ${tea}`; // "One tin of Sencha"
+```
+
+They are the usual way to build a string from parts, especially for attributes.
+</JavaScript>
+
+## Missing values
+
+`{user.nickname}` prints nothing if `user` has no nickname, as in most template languages. But `{user.address.city}` stops with an error if there is no `address`. Jinja does the same; Liquid and Nunjucks quietly print nothing. To get their behaviour, write `{user.address?.city}`.

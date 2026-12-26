@@ -1,0 +1,62 @@
+---
+title: The stricter rules
+summary: Close every tag, return one thing, and put comments in braces. Five small rules cover nearly every syntax error you'll meet.
+reading:
+  - title: Fragment
+    url: https://react.dev/reference/react/Fragment
+    note: Including the long form, which can take a key.
+  - title: JSX in TypeScript
+    url: https://www.typescriptlang.org/docs/handbook/jsx.html
+    note: Useful once your files end in .tsx.
+---
+
+An HTML parser repairs whatever you give it. A JSX parser is part of a programming language, so it stops and tells you.
+
+<Compare example="syntax" />
+
+## Close everything
+
+`<br>`, `<img>` and `<input>` become `<br />`, `<img />` and `<input />`. Any tag can use the short form: `<div />` is the same as `<div></div>`, which isn't true in HTML.
+
+## Return one thing
+
+A function returns one value, so two tags side by side need a parent. If you don't want an extra `<div>` in your page, use a *fragment*: `<>…</>`. It groups its contents and prints nothing itself.
+
+The message you'll see depends on the compiler. Babel says “Adjacent JSX elements must be wrapped in an enclosing tag”. TypeScript says “JSX expressions must have one parent element”. Both mean: add a wrapper.
+
+## Comments go in braces
+
+`<!-- -->` doesn't exist in JSX. Use a JavaScript comment in a hole: `{/* like this */}`. It never reaches the page. Outside markup, use `//` as usual.
+
+## Capital letters mean something
+
+`<price />` is an HTML tag called “price”. `<Price />` is *your* component called `Price`. The first letter decides.
+
+| You write | It compiles to |
+| --- | --- |
+| `<price />` | `jsx("price", {})` with a string |
+| `<Price />` | `jsx(Price, {})` with a variable |
+
+## Line breaks disappear
+
+HTML turns a line break into a space. JSX removes line breaks along with the spaces around them, whenever a line ends or starts with a tag or a hole.
+
+<Try view="html">
+```jsx
+<p>
+  <b>Sencha</b>
+  <i>green</i>
+  <br />
+  <b>Assam</b>{" "}
+  <i>black</i>
+</p>
+```
+</Try>
+
+“Senchagreen” ran together and “Assam black” didn't, thanks to `{" "}`: a hole that contains one space. Formatters such as Prettier add these for you, so you will see them in other people's code.
+
+Between words in ordinary text, a line break does become one space, so paragraphs behave the way you expect.
+
+<Pitfall>
+The characters `<`, `>`, `{` and `}` can't appear in JSX text as they are. Write `&lt;` and `&gt;`, or use a hole: `{"{"}`. Entities such as `&nbsp;` and `&copy;` work as in HTML, but only in text and quoted attributes. In a JavaScript string, `"&copy;"` prints those six characters.
+</Pitfall>

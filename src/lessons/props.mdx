@@ -1,0 +1,86 @@
+---
+title: Props are the arguments
+summary: Attributes on your own tags arrive as one object. Destructuring gives you names, defaults and "everything else" in a single line.
+reading:
+  - title: Passing props to a component
+    url: https://react.dev/learn/passing-props-to-a-component
+    note: React's version of this lesson.
+  - title: Destructuring
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring
+    note: All the forms of the syntax used here.
+  - title: Props in Solid
+    url: https://docs.solidjs.com/concepts/components-and-jsx#props
+    note: Why Solid asks you not to destructure.
+---
+
+<Compare example="props" />
+
+<JavaScript title="destructuring">
+Destructuring takes values out of an object by name. These two functions do the same:
+
+```js
+function Price(props) {
+  return props.amount;
+}
+function Price({ amount }) {
+  return amount;
+}
+```
+
+You can add a default with `=` and collect the remaining values with `...`:
+
+```js
+const { size = "small", ...rest } = { id: 1, title: "x" };
+// size is "small", rest is { id: 1, title: "x" }
+```
+</JavaScript>
+
+## Anything can be a prop
+
+An attribute in HTML is always text. A prop is whatever you put between the braces, unchanged.
+
+```jsx
+<TeaCard
+  tea={{ name: "Sencha", price: 8 }}
+  tags={["green", "japan"]}
+  featured
+  onAdd={() => alert("Added")}
+  badge={<strong>New</strong>}
+/>
+```
+
+An object, a list, `true`, a function and some markup. `TeaCard` receives exactly those values.
+
+The last two matter most. Passing a **function** is how a child reports back to its parent, and passing **markup** is how you fill in more than one slot.
+
+## Data flows down
+
+A component can't change its props, just as an included template can't change the page that included it. If a child has to cause a change, the parent hands it a function to call. The lesson on [state](/lessons/state/) relies on that.
+
+## Passing the rest along
+
+`{...rest}` lets a wrapper stay out of the way. A `Button` that names only `label` and `size` still supports `id`, `title`, `disabled` and `aria-label`, because they pass straight through to the real `<button>`.
+
+<Try view="html">
+```jsx
+function Button({ size = "small", ...rest }) {
+  return (
+    <button className={"btn btn-" + size} {...rest} />
+  );
+}
+
+export default function App() {
+  return (
+    <Button size="large" title="One tin" disabled>
+      Add to basket
+    </Button>
+  );
+}
+```
+</Try>
+
+Even the text between the tags arrives through `rest`. That is the subject of the next lesson.
+
+<Pitfall>
+When you spread props onto a real HTML tag, take out your own ones first. Otherwise `size` or `isNew` ends up as an attribute in the page, and React prints a warning.
+</Pitfall>

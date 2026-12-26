@@ -1,0 +1,59 @@
+---
+title: Events
+summary: So far JSX was a different way to print a page. Now the page stays connected to the code that made it.
+reading:
+  - title: Responding to events
+    url: https://react.dev/learn/responding-to-events
+    note: Handlers, passing them as props, and stopping propagation.
+  - title: Introduction to events
+    url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events
+    note: How the browser's own events work underneath.
+---
+
+Up to here, everything could have run on a server, once, like a template. From this lesson on, the JavaScript runs in the visitor's browser and stays there.
+
+<Compare example="events" />
+
+With a template you write the markup, send it off, and then write a script that finds the element again. With JSX you attach the function where the element is made. There's no `id` to invent and no selector that breaks when somebody changes the markup.
+
+## Pass the function, don't call it
+
+| You write | What happens |
+| --- | --- |
+| `onClick={add}` | `add` runs on each click |
+| `onClick={add()}` | `add` runs immediately while rendering, and its *result* becomes the handler |
+| `onClick={() => add(tea.id)}` | On each click, runs `add` with an argument |
+| `onClick="add()"` | An error in React: it expects a function, not text |
+
+The brackets make the difference. `add` is the function, and `add()` is what it gives back.
+
+## The event itself
+
+Your function receives the browser's event as its first argument, so `event.preventDefault()` works as you know it.
+
+<Try>
+```jsx
+export default function App() {
+  function search(event) {
+    event.preventDefault();
+    const form = new FormData(event.target);
+    alert("Searching for " + form.get("tea"));
+  }
+
+  return (
+    <form onSubmit={search}>
+      <input name="tea" defaultValue="Sencha" />{" "}
+      <button>Search</button>
+    </form>
+  );
+}
+```
+</Try>
+
+## Names
+
+React names every event `on` plus the event in camelCase: `onClick`, `onSubmit`, `onKeyDown`. On your own components a handler is just a prop, so you choose the name. People tend to follow the pattern, as in `onAdd`.
+
+<Pitfall>
+React's `onChange` on a text field fires on every keystroke. The browser's own `change` event waits until you leave the field. Solid and plain Preact follow the browser, so use `onInput` there.
+</Pitfall>

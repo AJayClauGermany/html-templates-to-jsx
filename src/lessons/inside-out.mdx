@@ -1,0 +1,73 @@
+---
+title: JSX is JavaScript with markup in it
+summary: A template is a page with code in the gaps. A JSX file is code with bits of page in the gaps. Nearly everything else follows from that.
+reading:
+  - title: Writing markup with JSX
+    url: https://react.dev/learn/writing-markup-with-jsx
+    note: React's own introduction, with exercises.
+  - title: The JSX specification
+    url: https://react.github.io/jsx/
+    note: Surprisingly short. It defines the grammar and leaves the meaning to whoever uses it.
+---
+
+When you open a template, you are in HTML. To do anything clever you open a hole, such as `{% %}` or `{{ }}`, write a little code, and close it again.
+
+When you open a JSX file, you are in JavaScript. To produce markup you write a tag, and when the tag ends you're back in JavaScript.
+
+Throughout this course, <mark>yellow is code</mark> and white is markup. Look at where the yellow is:
+
+<Compare example="first-look" />
+
+Don't worry about the details of the right-hand columns yet. The next lessons take them one at a time. For now, notice three things.
+
+**The tags are the same.** `ul`, `li` and their nesting didn't change. You already know most of JSX.
+
+**The holes are the same.** Inside the markup, `{ }` does what `{{ }}` did: it goes back to code.
+
+**The outside is different.** There is a `function`, some data coming in, and a `return`. In a template, the engine supplies all of that behind your back.
+
+## Holes inside holes
+
+A template has two levels: page and hole. JSX has as many as you like. Follow the colours in the React version: code, then markup (`ul`), then code (`teas.map`), then markup (`li`), then code (`tea.name`).
+
+Each `<` in code opens markup, and each `{` in markup opens code. That is the entire rule.
+
+## There is no separate template language
+
+Jinja has its own `if`, its own `for` and its own idea of a filter. JSX has none of these, because the holes already contain a full programming language. So in this course, “how do I do X in JSX?” is usually answered by “how do you do X in JavaScript?”
+
+That has a price: you need some JavaScript. Boxes like this one cover what each lesson uses.
+
+<JavaScript title="functions that return something">
+A function takes values in and hands one value back with `return`.
+
+```js
+function greet(name) {
+  return "Hello, " + name;
+}
+
+greet("Ada"); // "Hello, Ada"
+```
+
+In a JSX file the returned value happens to be markup. `export default` in front of a function means “this is what other files get when they import this one”.
+</JavaScript>
+
+## Try it
+
+Change the text, add another tag, or break something and read the message.
+
+<Try>
+```jsx
+export default function App() {
+  const name = "Ada";
+
+  return (
+    <p>
+      Hello, <strong>{name}</strong>!
+    </p>
+  );
+}
+```
+</Try>
+
+The round brackets after `return` only let the markup start on its own line. Without them, JavaScript would end the statement right after `return` and give back nothing.

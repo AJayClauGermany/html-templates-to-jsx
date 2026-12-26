@@ -1,0 +1,63 @@
+---
+title: JSX without HTML
+summary: Phones, terminals, 3D scenes and videos. Once tags are only function calls, they can describe anything that has parts inside parts.
+reading:
+  - title: React Native core components
+    url: https://reactnative.dev/docs/components-and-apis
+    note: The tags you get on a phone.
+  - title: Motion Canvas quickstart
+    url: https://motioncanvas.io/docs/quickstart
+    note: From nothing to a moving circle.
+  - title: Canvas Commons
+    url: https://github.com/canvas-commons/canvas-commons
+    note: A community fork of Motion Canvas that sees regular releases.
+  - title: Ink
+    url: https://github.com/vadimdemedes/ink
+    note: React for command-line programs.
+  - title: React Three Fiber
+    url: https://r3f.docs.pmnd.rs/
+    note: React for three.js.
+  - title: react-reconciler
+    url: https://github.com/react/react/tree/main/packages/react-reconciler
+    note: The part of React you'd use to write a renderer of your own.
+---
+
+There are two ways to take JSX somewhere new, and it helps to know which one you're looking at.
+
+**Keep React and change where it draws.** React itself has no idea what a `<div>` is. It handles components, state and comparing, then tells a *renderer* what to create. `react-dom` is the renderer for web pages. React Native, Ink and React Three Fiber are others. Everything you learnt about hooks and keys still applies.
+
+**Keep only the syntax.** Motion Canvas has its own `jsx` function that creates shapes. There's no React inside, no hooks and no re-rendering.
+
+## React Native: a phone
+
+<Example example="beyond" tool="native" />
+
+There are no HTML tags, so nothing starts with a lowercase letter. All text sits in `<Text>`. Styles are objects, and there's no CSS cascade. `onPress` replaces `onClick`. React creates real iOS and Android views from this, not a web page in an app.
+
+## Ink: a terminal
+
+<Example example="beyond" tool="ink" />
+
+`<Box>` lays things out like a flexbox, measured in characters. Many command-line tools with colourful, updating screens are built this way.
+
+## React Three Fiber: a 3D scene
+
+<Example example="beyond" tool="three" />
+
+Lowercase tags are back, but they aren't HTML. `<mesh>` creates a `THREE.Mesh`, and `args` holds what you'd pass to its constructor. The renderer turns any three.js class into a tag.
+
+## Motion Canvas: a video
+
+<Example example="beyond" tool="motion" />
+
+Here JSX runs once, to set the scene. Then the function goes on: each `yield*` line plays an animation, and the next line waits for it to end. That is why the `ref` matters so much. The markup says what's there, and the ref lets you move it.
+
+`function*` is a *generator*, a function that can pause. Motion Canvas pauses it on every frame.
+
+## Reading unfamiliar JSX
+
+When you open a project and want to know what the tags mean, look for three things:
+
+1. **The import source.** Check `jsxImportSource` in `tsconfig.json`, or a comment at the top of the file.
+2. **The imports.** They tell you what the capitalised tags are.
+3. **The lowercase tags.** HTML, three.js objects or something else? The runtime decides.

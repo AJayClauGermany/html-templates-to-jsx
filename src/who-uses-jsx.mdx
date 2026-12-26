@@ -1,0 +1,50 @@
+---
+layout: page.jsx
+title: Who uses JSX
+summary: The same tags mean different things in different places. This page is for finding out quickly where you are.
+---
+
+## Ask these four questions
+
+1. **What does a tag become?** A description to compare later, a string of HTML, or a real thing straight away.
+2. **How often does a component run?** Once, or again after each change.
+3. **What are the lowercase tags?** HTML, or something else.
+4. **`class` or `className`?** This one is a matter of taste, but it's the first thing you notice.
+
+## For web pages
+
+| | A tag becomes | A component runs | Class |
+| --- | --- | --- | --- |
+| [React](https://react.dev/) | An object that React compares with the previous one | After each change of its state | `className` |
+| [Preact](https://preactjs.com/) | An object, as in React | After each change of its state | Either |
+| [Solid](https://docs.solidjs.com/) | A real DOM element | Once | `class` |
+| [Vue with JSX](https://vuejs.org/guide/extras/render-function.html) | An object that Vue compares | The setup once, the render function after each change | `class` |
+| [Qwik](https://qwik.dev/docs/components/overview/) | An object. Code loads only when needed | As needed, starting on the server | `class` |
+
+## For HTML on a server or at build time
+
+These print once. There are no events and no state, so they're the closest thing to a template engine.
+
+| | Used for | Good to know |
+| --- | --- | --- |
+| [SSX](https://github.com/lumeland/ssx) | Lume sites like this one | `async` components, plain HTML names, raw HTML as a child |
+| [Hono JSX](https://hono.dev/docs/guides/jsx) | Answering web requests | `async` components, streaming, and a small client version |
+| [React Email](https://react.email/) | HTML emails | Real React underneath, with components for old mail programs |
+| [Satori](https://github.com/vercel/satori) | Turning JSX into SVG, often for link previews | Understands a part of CSS, mainly flexbox |
+
+## For things that aren't web pages
+
+| | Lowercase tags | Is it React? |
+| --- | --- | --- |
+| [React Native](https://reactnative.dev/) | None. You import `View`, `Text` and so on | Yes |
+| [Ink](https://github.com/vadimdemedes/ink) | None. You import `Box` and `Text` | Yes |
+| [React Three Fiber](https://r3f.docs.pmnd.rs/) | three.js classes such as `mesh` | Yes |
+| [Remotion](https://www.remotion.dev/) | HTML, filmed frame by frame | Yes |
+| [Motion Canvas](https://motioncanvas.io/) | None. You import `Circle`, `Txt` and so on | No, only the syntax |
+
+## Relatives of JSX
+
+- **[MDX](https://mdxjs.com/).** Markdown in which you can use JSX tags. The lessons here are MDX files.
+- **[Astro files](https://docs.astro.build/en/basics/astro-syntax/).** Look like JSX between the tags but are templates. They use HTML's attribute names, allow several roots, and run once on the server.
+- **[htm](https://github.com/developit/htm).** Nearly the same syntax inside a template literal, so it works in a browser without a build step.
+- **[Svelte](https://svelte.dev/docs/svelte/basic-markup) and [Vue templates](https://vuejs.org/guide/essentials/template-syntax.html).** Not JSX. They're HTML with additions, and both have their own compiler.
