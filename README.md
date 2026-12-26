@@ -18,7 +18,9 @@ npm run serve
 
 The site is then at http://localhost:3000. `npm run build` writes it to `_site`, and fails if a page breaks or an internal link leads nowhere.
 
-To publish it, set `SITE_URL` to its address while building. An address with a path, such as `https://example.com/learn/`, works too:
+Every push to `main` publishes the site to GitHub Pages (`.github/workflows/pages.yml`). This needs **Settings → Pages → Source** set to **GitHub Actions**.
+
+To publish it somewhere else, set `SITE_URL` to its address while building. An address with a path, such as `https://example.com/learn/`, works too:
 
 ```bash
 SITE_URL=https://example.com/learn/ npm run build
