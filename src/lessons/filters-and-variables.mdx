@@ -1,0 +1,80 @@
+---
+title: Filters and variables
+summary: A filter is a function written backwards. Set and assign become const, in the space above the return.
+reading:
+  - title: String methods
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String
+    note: Most text filters have a method here.
+  - title: Array methods
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array
+    note: And most list filters have one here.
+  - title: Intl
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl
+    note: Built-in formatting for money, dates, plurals and lists in any language.
+---
+
+<Compare example="filters" />
+
+## Where the work goes
+
+A JSX component has a space that templates don't have: the lines between the opening of the function and `return`. Prepare your data there with ordinary JavaScript, and keep the holes in your markup short.
+
+If you know Astro, it's the part between the `---` lines. If you know Vue or Svelte, it's the script block.
+
+## From pipe to call
+
+Read a chain of pipes from left to right and write it as a chain of dots.
+
+| Filter | JavaScript |
+| --- | --- |
+| `name \| upper`, `name \| upcase` | `name.toUpperCase()` |
+| `name \| trim`, `name \| strip` | `name.trim()` |
+| `text \| replace("a", "b")` | `text.replaceAll("a", "b")` |
+| `text \| truncate(40)` | `text.slice(0, 40)` |
+| `tags \| join(", ")` | `tags.join(", ")` |
+| `teas \| length`, `teas \| size` | `teas.length` |
+| `teas \| first`, `teas \| last` | `teas[0]`, `teas.at(-1)` |
+| `teas \| map(attribute="name")` | `teas.map((t) => t.name)` |
+| `price \| round(2)` | `price.toFixed(2)` |
+| `name \| default("Guest")` | `name ?? "Guest"` |
+| `data \| tojson`, `data \| json` | `JSON.stringify(data)` |
+
+## Filters of your own
+
+There's no registry. Write a function, import it and call it.
+
+<Try>
+```jsx
+function money(amount) {
+  return new Intl.NumberFormat("en-GB", {
+    style: "currency",
+    currency: "GBP",
+  }).format(amount);
+}
+
+export default function App() {
+  const teas = [
+    { name: "Sencha", price: 8 },
+    { name: "Assam", price: 6.5 },
+  ];
+  const total = teas.reduce(
+    (sum, tea) => sum + tea.price, 0);
+
+  return <p>{teas.length} teas for {money(total)}</p>;
+}
+```
+</Try>
+
+<JavaScript title="const, let and reduce">
+`const` names a value that you won't reassign, and `let` one that you will. Use `const` unless you need `let`.
+
+`reduce` boils a list down to one value. It carries a running result, here `sum`, starting from the last argument:
+
+```js
+[8, 6.5].reduce((sum, price) => sum + price, 0); // 14.5
+```
+</JavaScript>
+
+<Pitfall>
+`||` and `??` both supply a fallback, but `||` also replaces `0` and `""`. For a default on a number, use `??`, or a price of 0 turns into your fallback.
+</Pitfall>

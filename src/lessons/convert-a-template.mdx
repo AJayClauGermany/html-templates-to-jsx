@@ -1,0 +1,127 @@
+---
+title: Convert a whole template
+summary: Three Jinja files become three functions. Work from the smallest piece outwards, and do the same six steps each time.
+reading:
+  - title: HTML to JSX
+    url: https://transform.tools/html-to-jsx
+    note: Does the mechanical renaming for you. The logic is still up to you.
+  - title: Thinking in React
+    url: https://react.dev/learn/thinking-in-react
+    note: The same exercise starting from a design instead of a template.
+---
+
+You now have all the parts. Here is a small shop page with a layout, a loop, an include, a condition and two filters.
+
+<Example example="convert" tool="jinja" />
+
+## The recipe
+
+1. **Find the pieces.** Each layout, include and macro will be a function. Start with the one that includes nothing else.
+2. **Copy the HTML** into `return ( … )`.
+3. **Fix the syntax.** Close void tags, change `class` to `className`, turn comments into `{/* */}`.
+4. **Change the holes.** `{{ x }}` becomes `{x}`, and `attr="{{ x }}"` becomes `attr={x}`.
+5. **Replace the logic.** `if` becomes `? :`, `for` becomes `map`, filters become methods.
+6. **List what's missing.** Every variable that isn't defined yet is a prop.
+
+## The card
+
+`card.html` includes nothing, so it goes first. After steps 2 to 4 it looks like this. It doesn't run yet, because the logic is still Jinja:
+
+```text
+<li className="card{% if tea.stock == 0 %} is-sold-out{% endif %}">
+  <a href={tea.url}>{tea.name}</a>
+  {% if tea.stock > 0 %} … {% else %} … {% endif %}
+  <p className="tags">{{ tea.tags | join(", ") }}</p>
+</li>
+```
+
+Step 5. The template asks the same question twice, once for the class and once for the price. In JSX you can give the answer a name, above the `return`:
+
+```jsx
+function Card({ tea }) {
+  const soldOut = tea.stock === 0;
+
+  return (
+    <li className={soldOut ? "card is-sold-out" : "card"}>
+      <a href={tea.url}>{tea.name}</a>
+      {soldOut ? (
+        <p>Sold out</p>
+      ) : (
+        <p>£{tea.price.toFixed(2)}</p>
+      )}
+      <p className="tags">{tea.tags.join(", ")}</p>
+    </li>
+  );
+}
+```
+
+Step 6. Only `tea` was missing, so `tea` is the prop.
+
+## The layout
+
+`{% block content %}` becomes `{children}`. The layout also uses `shop`, which the template got from the page without asking. That has to be passed in now. The two parts sit side by side, so they need a fragment.
+
+```jsx
+function Layout({ shop, children }) {
+  return (
+    <>
+      <header>
+        <a href="/">{shop.name}</a>
+      </header>
+      <main>{children}</main>
+    </>
+  );
+}
+```
+
+## The page
+
+`{% extends %}` becomes the outermost tag. The loop becomes a `map`, and the include becomes a `<Card>` with a `key`.
+
+<Example example="convert" tool="react" />
+
+Both versions print the same HTML. That isn't a figure of speech: this site's test suite renders them and compares the results.
+
+## Your turn
+
+The left side is a Liquid snippet that somebody pasted into a JSX file. Repair it until the result shows two teas, one of them sold out.
+
+<Try>
+```jsx
+export default function App() {
+  const teas = [
+    { name: "Sencha", stock: 3 },
+    { name: "Assam", stock: 0 },
+  ];
+
+  return (
+    <ul class="teas">
+      {% for tea in teas %}
+        <li>
+          {{ tea.name | upcase }}
+          {% if tea.stock == 0 %}<br>Sold out{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  );
+}
+```
+</Try>
+
+<details class="javascript">
+<summary>Show a solution</summary>
+<div>
+
+```jsx
+<ul className="teas">
+  {teas.map((tea) => (
+    <li key={tea.name}>
+      {tea.name.toUpperCase()}
+      {tea.stock === 0 && <><br />Sold out</>}
+    </li>
+  ))}
+</ul>
+```
+
+</div>
+</details>

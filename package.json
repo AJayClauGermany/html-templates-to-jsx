@@ -1,0 +1,61 @@
+{
+  "name": "html-templates-to-jsx",
+  "private": true,
+  "type": "module",
+  "allowScripts": {
+    "esbuild": false,
+    "fsevents": false,
+    "@parcel/watcher": false
+  },
+  "scripts": {
+    "serve": "lume build -s",
+    "build": "lume build",
+    "verify": "node verify/run.js"
+  },
+  "dependencies": {
+    "@babel/core": "^8.1.9",
+    "@lumeland/core": "^1.1.1",
+    "@lumeland/lume": "^4.0.3",
+    "@lumeland/plugin-base-path": "^1.0.0",
+    "@lumeland/plugin-check-urls": "^1.0.1",
+    "@lumeland/plugin-esbuild": "^1.0.0",
+    "@lumeland/plugin-google-fonts": "^1.0.0",
+    "@lumeland/plugin-jsx": "^1.0.0",
+    "@lumeland/plugin-lightningcss": "^1.0.0",
+    "@lumeland/plugin-mdx": "^1.0.0",
+    "@lumeland/plugin-metas": "^1.0.0",
+    "@lumeland/plugin-pagefind": "^1.0.0",
+    "@lumeland/plugin-sitemap": "^1.0.0",
+    "@lumeland/plugin-toc": "^1.0.0",
+    "@lumeland/ssx": "^0.1.16",
+    "@solidjs/babel-plugin": "^2.0.5",
+    "@solidjs/web": "^2.0.6",
+    "preact": "^11.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "solid-js": "^2.0.6",
+    "sucrase": "^3.35.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@astrojs/compiler-rs": "^0.6.0",
+    "@motion-canvas/2d": "^3.17.2",
+    "@motion-canvas/core": "^3.17.2",
+    "astro": "^7.5.3",
+    "esbuild": "^0.28.2",
+    "handlebars": "^4.7.10",
+    "hono": "^5.0.5",
+    "ink": "^8.0.0",
+    "linkedom": "^0.18.15",
+    "liquidjs": "^10.31.1",
+    "nunjucks": "^3.2.4",
+    "preact-render-to-string": "^6.8.4",
+    "react-native-web": "^0.22.0",
+    "svelte": "^5.63.0",
+    "typescript": "^7.1.2",
+    "vue": "^3.5.48"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

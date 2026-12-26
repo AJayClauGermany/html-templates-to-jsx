@@ -1,0 +1,116 @@
+# One row per idea. `known` has a version per tool; tools that write it the same way share a key.
+- group: Values
+  rows:
+    - name: Print a value
+      lesson: values
+      jsx: "{user.name}"
+      known: { "jinja,nunjucks,liquid": "{{ user.name }}", handlebars: "{{user.name}}", vue: "{{ user.name }}", "svelte,astro": "{user.name}" }
+    - name: Fallback value
+      lesson: filters-and-variables
+      jsx: '{name ?? "Guest"}'
+      known: { "jinja,nunjucks": '{{ name | default("Guest") }}', liquid: '{{ name | default: "Guest" }}', handlebars: "{{#if name}}{{name}}{{else}}Guest{{/if}}", vue: '{{ name ?? "Guest" }}', "svelte,astro": '{name ?? "Guest"}' }
+    - name: Change a value
+      lesson: filters-and-variables
+      jsx: "{name.toUpperCase()}"
+      known: { "jinja,nunjucks": "{{ name | upper }}", liquid: "{{ name | upcase }}", handlebars: "{{upper name}}", vue: "{{ name.toUpperCase() }}", "svelte,astro": "{name.toUpperCase()}" }
+      notes: { handlebars: "`upper` is a helper that you register yourself." }
+    - name: Set a variable
+      lesson: filters-and-variables
+      jsx: "const total = price * 2;"
+      jsxNote: Above the `return`.
+      known: { "jinja,nunjucks": "{% set total = price * 2 %}", liquid: "{% assign total = price | times: 2 %}", handlebars: "{{#with (double price) as |total|}}…{{/with}}", vue: "<script setup>\nconst total = computed(() => price * 2);\n</script>", svelte: "<script>\nlet total = $derived(price * 2);\n</script>", astro: "---\nconst total = price * 2;\n---" }
+    - name: Print raw HTML
+      lesson: raw-html
+      jsx: "<div dangerouslySetInnerHTML={{ __html: html }} />"
+      known: { "jinja,nunjucks": "{{ html | safe }}", liquid: "{{ html }}", handlebars: "{{{html}}}", vue: '<div v-html="html"></div>', svelte: "{@html html}", astro: "<Fragment set:html={html} />" }
+    - name: Comment
+      lesson: syntax-rules
+      jsx: "{/* note */}"
+      known: { "jinja,nunjucks": "{# note #}", liquid: "{% comment %}note{% endcomment %}", handlebars: "{{! note }}", "vue,svelte": "<!-- note -->", astro: "{/* note */}" }
+- group: Attributes
+  rows:
+    - name: Dynamic attribute
+      lesson: attributes
+      jsx: "<a href={url}>"
+      known: { "jinja,nunjucks,liquid": '<a href="{{ url }}">', handlebars: '<a href="{{url}}">', vue: '<a :href="url">', "svelte,astro": "<a href={url}>" }
+    - name: Text and value together
+      lesson: attributes
+      jsx: "<a href={`/tea/${id}`}>"
+      known: { "jinja,nunjucks,liquid": '<a href="/tea/{{ id }}">', handlebars: '<a href="/tea/{{id}}">', vue: '<a :href="`/tea/${id}`">', svelte: '<a href="/tea/{id}">', astro: "<a href={`/tea/${id}`}>" }
+    - name: On or off
+      lesson: attributes
+      jsx: "<button disabled={off}>"
+      known: { "jinja,nunjucks,liquid": "<button {% if off %}disabled{% endif %}>", handlebars: "<button {{#if off}}disabled{{/if}}>", vue: '<button :disabled="off">', "svelte,astro": "<button disabled={off}>" }
+    - name: Conditional class
+      lesson: conditions
+      jsx: '<li className={on ? "tea on" : "tea"}>'
+      known: { "jinja,nunjucks,liquid": '<li class="tea{% if on %} on{% endif %}">', handlebars: '<li class="tea{{#if on}} on{{/if}}">', vue: '<li class="tea" :class="{ on }">', svelte: '<li class={["tea", { on }]}>', astro: '<li class:list={["tea", { on }]}>' }
+    - name: Inline style
+      lesson: attributes
+      jsx: "<p style={{ color, fontSize: 20 }}>"
+      known: { "jinja,nunjucks,liquid": '<p style="color: {{ color }}; font-size: 20px">', handlebars: '<p style="color: {{color}}; font-size: 20px">', vue: '<p :style="{ color, fontSize: ''20px'' }">', svelte: '<p style:color style:font-size="20px">', astro: '<p style={{ color, fontSize: "20px" }}>' }
+- group: Logic
+  rows:
+    - name: If
+      lesson: conditions
+      jsx: "{sale && <b>Sale</b>}"
+      known: { "jinja,nunjucks,liquid": "{% if sale %}<b>Sale</b>{% endif %}", handlebars: "{{#if sale}}<b>Sale</b>{{/if}}", vue: '<b v-if="sale">Sale</b>', svelte: "{#if sale}<b>Sale</b>{/if}", astro: "{sale && <b>Sale</b>}" }
+    - name: If, else
+      lesson: conditions
+      jsx: "{user ? <Account /> : <SignIn />}"
+      known: { "jinja,nunjucks,liquid": "{% if user %} … {% else %} … {% endif %}", handlebars: "{{#if user}} … {{else}} … {{/if}}", vue: '<Account v-if="user" />\n<SignIn v-else />', svelte: "{#if user} … {:else} … {/if}", astro: "{user ? <Account /> : <SignIn />}" }
+    - name: If not
+      lesson: conditions
+      jsx: "{!user && <SignIn />}"
+      known: { "jinja,nunjucks": "{% if not user %} … {% endif %}", liquid: "{% unless user %} … {% endunless %}", handlebars: "{{#unless user}} … {{/unless}}", vue: '<SignIn v-if="!user" />', svelte: "{#if !user} … {/if}", astro: "{!user && <SignIn />}" }
+    - name: Loop
+      lesson: loops
+      jsx: "{teas.map((tea) => (\n  <li key={tea.id}>{tea.name}</li>\n))}"
+      known: { "jinja,nunjucks,liquid": "{% for tea in teas %}\n  <li>{{ tea.name }}</li>\n{% endfor %}", handlebars: "{{#each teas}}\n  <li>{{name}}</li>\n{{/each}}", vue: '<li v-for="tea in teas" :key="tea.id">\n  {{ tea.name }}\n</li>', svelte: "{#each teas as tea (tea.id)}\n  <li>{tea.name}</li>\n{/each}", astro: "{teas.map((tea) => (\n  <li>{tea.name}</li>\n))}" }
+    - name: Position, from 1
+      lesson: loops
+      jsx: "{teas.map((tea, i) => i + 1)}"
+      known: { "jinja,nunjucks": "{{ loop.index }}", liquid: "{{ forloop.index }}", handlebars: "{{@index}}", vue: '<li v-for="(tea, i) in teas">{{ i + 1 }}</li>', svelte: "{#each teas as tea, i}{i + 1}{/each}", astro: "{teas.map((tea, i) => i + 1)}" }
+      notes: { handlebars: "Counts from 0." }
+    - name: Empty list
+      lesson: loops
+      jsx: "{teas.length === 0 && <p>None</p>}"
+      known: { "jinja,nunjucks,liquid": "{% for … %} … {% else %}<p>None</p>{% endfor %}", handlebars: "{{#each teas}} … {{else}}<p>None</p>{{/each}}", vue: '<p v-if="!teas.length">None</p>', svelte: "{#each teas as tea} … {:else}<p>None</p>{/each}", astro: "{teas.length === 0 && <p>None</p>}" }
+- group: Building blocks
+  rows:
+    - name: Use a partial
+      lesson: components
+      jsx: '<Price amount={8} />'
+      known: { jinja: '{% include "price.html" %}', nunjucks: '{% include "price.njk" %}', liquid: '{% render "price", amount: 8 %}', handlebars: "{{> price amount=8}}", vue: '<Price :amount="8" />', "svelte,astro": "<Price amount={8} />" }
+    - name: Arguments and defaults
+      lesson: props
+      jsx: 'function Price({ amount, sign = "£" }) { … }'
+      known: { "jinja,nunjucks": '{% macro price(amount, sign="£") %} … {% endmacro %}', liquid: '{{ sign | default: "£" }}', handlebars: "{{#if sign}}{{sign}}{{else}}£{{/if}}", vue: '<script setup>\nconst { amount, sign = "£" } =\n  defineProps(["amount", "sign"]);\n</script>', svelte: '<script>\nlet { amount, sign = "£" } = $props();\n</script>', astro: '---\nconst { amount, sign = "£" } = Astro.props;\n---' }
+    - name: Hole in a layout
+      lesson: children
+      jsx: "<main>{children}</main>"
+      known: { "jinja,nunjucks": "<main>{% block content %}{% endblock %}</main>", liquid: "<main>{{ content }}</main>", handlebars: "<main>{{> @partial-block }}</main>", "vue,astro": "<main><slot /></main>", svelte: "<main>{@render children()}</main>" }
+      notes: { liquid: "In a Shopify theme it is called `content_for_layout`." }
+    - name: Fill the layout
+      lesson: children
+      jsx: "<Layout>\n  <h1>Teas</h1>\n</Layout>"
+      known: { jinja: '{% extends "layout.html" %}\n{% block content %}\n  <h1>Teas</h1>\n{% endblock %}', nunjucks: '{% extends "layout.njk" %}\n{% block content %}\n  <h1>Teas</h1>\n{% endblock %}', liquid: '---\nlayout: default\n---\n<h1>Teas</h1>', handlebars: "{{#> layout}}\n  <h1>Teas</h1>\n{{/layout}}", "vue,svelte,astro": "<Layout>\n  <h1>Teas</h1>\n</Layout>" }
+      notes: { liquid: "This is Jekyll. In a Shopify theme it is `{% layout 'theme' %}`." }
+    - name: Named slot
+      lesson: children
+      jsx: "<Card foot={<b>£8</b>}> … </Card>"
+      known: { "jinja,nunjucks": "{% block foot %}<b>£8</b>{% endblock %}", liquid: "{% capture foot %}<b>£8</b>{% endcapture %}", handlebars: '{{#*inline "foot"}}<b>£8</b>{{/inline}}', vue: "<template #foot><b>£8</b></template>", svelte: "{#snippet foot()}<b>£8</b>{/snippet}", astro: '<b slot="foot">£8</b>' }
+- group: In the browser
+  rows:
+    - name: Click
+      lesson: events
+      jsx: "<button onClick={add}>"
+      known: { "jinja,nunjucks,liquid,handlebars,astro": '<script>\nbutton.addEventListener("click", add);\n</script>', vue: '<button @click="add">', svelte: "<button onclick={add}>" }
+    - name: Changing data
+      lesson: state
+      jsx: "const [count, setCount] = useState(0);"
+      known: { "jinja,nunjucks,liquid,handlebars,astro": "<script>\nlet count = 0;\n</script>", vue: "<script setup>\nconst count = ref(0);\n</script>", svelte: "<script>\nlet count = $state(0);\n</script>" }
+    - name: Get the element
+      lesson: keys-and-refs
+      jsx: "const input = useRef(null);\n\n<input ref={input} />"
+      known: { "jinja,nunjucks,liquid,handlebars,astro": '<script>\ndocument.querySelector("input");\n</script>', vue: '<input ref="input">', svelte: "<input bind:this={input} />" }

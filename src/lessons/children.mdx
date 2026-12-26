@@ -1,0 +1,62 @@
+---
+title: Layouts, blocks and slots
+summary: What sits between a component's tags arrives as a prop called children. One idea replaces extends, block, yield, capture and slot.
+reading:
+  - title: Passing JSX as children
+    url: https://react.dev/learn/passing-props-to-a-component#passing-jsx-as-children
+    note: The short official explanation.
+  - title: Layouts in Lume
+    url: https://lume.land/docs/getting-started/create-a-layout/
+    note: How a site generator combines layout front matter with JSX.
+---
+
+<Compare example="children" />
+
+## Turning extends around
+
+With `{% extends %}` the page says “I belong in that layout” and the engine works from the inside out. In JSX the page *uses* the layout like any other tag, and puts its content inside.
+
+As a result, there is nothing special about layouts. You can nest them, choose one with a condition, or use the same one twice on a page.
+
+`{% block content %}{% endblock %}` becomes `{children}`. A block's default content becomes a fallback: `{children ?? <p>Nothing here yet</p>}`.
+
+## Named slots are just props
+
+`children` holds what's between the tags. For a second or third hole, use props with names of your choice.
+
+<Compare example="slots" />
+
+This works because markup is a value, as you saw in [Every tag is a function call](/lessons/function-calls/). A `{% capture %}` block does by hand what JSX does everywhere.
+
+## Slots that receive data
+
+Sometimes the component has the data and the caller decides on the markup. In Vue that is a scoped slot, in Svelte a snippet with parameters. In JSX, you pass a function that returns markup.
+
+<Try>
+```jsx
+function List({ items, render }) {
+  return (
+    <ul>
+      {items.map((item) => (
+        <li key={item}>{render(item)}</li>
+      ))}
+    </ul>
+  );
+}
+
+export default function App() {
+  return (
+    <List
+      items={["Sencha", "Assam"]}
+      render={(tea) => <em>{tea} tea</em>}
+    />
+  );
+}
+```
+</Try>
+
+You'll see this called a *render prop*. Solid's `<For>` is one, with the function as its child.
+
+## Passing data through many levels
+
+In templates, a global such as `site.title` is visible everywhere. In JSX it would have to go through every component in between. For that, React, Preact and Solid have *context*: a parent provides a value and any descendant can read it. Reach for it when passing a prop becomes a chore, not before. React explains it in [Passing data deeply with context](https://react.dev/learn/passing-data-deeply-with-context).

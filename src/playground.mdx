@@ -1,0 +1,44 @@
+---
+layout: page.jsx
+title: Playground
+summary: Type JSX on the left. Look at the page it makes, its HTML, the function calls it compiles to, or the objects those calls return.
+---
+
+<Try>
+```jsx
+import { useState } from "react";
+
+function Tea({ name, price, children }) {
+  return (
+    <li>
+      <strong>{name}</strong>, £{price.toFixed(2)}
+      {children}
+    </li>
+  );
+}
+
+export default function App() {
+  const [showNotes, setShowNotes] = useState(true);
+
+  return (
+    <>
+      <button onClick={() => setShowNotes(!showNotes)}>
+        {showNotes ? "Hide" : "Show"} notes
+      </button>
+      <ul>
+        <Tea name="Sencha" price={8}>
+          {showNotes && <p>Fresh and grassy.</p>}
+        </Tea>
+        <Tea name="Assam" price={6.5}>
+          {showNotes && <p>Strong, good with milk.</p>}
+        </Tea>
+      </ul>
+    </>
+  );
+}
+```
+</Try>
+
+The editor accepts either a single tag or a file with `export default`. You can import the hooks from `react`. The result is drawn by Preact, which behaves like React for everything in this course, and nothing you type leaves your browser.
+
+For bigger experiments, try the playgrounds of [Babel](https://babeljs.io/repl), [TypeScript](https://www.typescriptlang.org/play), [Preact](https://preactjs.com/repl) and [Solid](https://playground.solidjs.com/).

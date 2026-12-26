@@ -1,0 +1,9 @@
+lang: en
+site:
+  name: Templates to JSX
+  repo: https://github.com/AJayClauGermany/html-templates-to-jsx
+metas:
+  site: =site.name
+  title: =title
+  description: =summary
+  lang: en

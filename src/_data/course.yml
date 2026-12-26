@@ -1,0 +1,16 @@
+# The order of the lessons. Everything that lists or links lessons reads this file.
+- title: Reading JSX
+  summary: What you're looking at, and how the braces, attributes and tags behave.
+  lessons: [inside-out, function-calls, values, attributes, syntax-rules]
+- title: Logic without tags
+  summary: What replaces if blocks, for loops, filters and set.
+  lessons: [conditions, loops, filters-and-variables]
+- title: Building with components
+  summary: From includes, macros and layouts to functions that return markup.
+  lessons: [components, props, children, raw-html, convert-a-template]
+- title: In the browser
+  summary: Clicks, changing data, and how React decides what to redraw.
+  lessons: [events, state, keys-and-refs]
+- title: Beyond React
+  summary: The same syntax aimed at strings, phones, terminals and video.
+  lessons: [runtimes, beyond-html, whole-grammar, setting-up]

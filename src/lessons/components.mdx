@@ -1,0 +1,74 @@
+---
+title: A partial is a function
+summary: Includes, macros, snippets and partials all become the same thing. You write a function that returns markup, and use it as a tag.
+reading:
+  - title: Your first component
+    url: https://react.dev/learn/your-first-component
+    note: The same step in React's tutorial.
+  - title: JavaScript modules
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules
+    note: How import and export work, in detail.
+---
+
+<Compare example="components" />
+
+You can nearly guess what happens. `<Price amount={8} />` compiles to `jsx(Price, { amount: 8 })`. Sooner or later React calls `Price({ amount: 8 })` and puts the returned markup in its place. A function used this way is called a *component*.
+
+## What's different from an include
+
+**It sees nothing you didn't pass.** An `{% include %}` usually sees every variable of the page. A component gets one object with the attributes you wrote, and nothing else. It means more typing, but to know what a component depends on, you only read its first line.
+
+**It isn't tied to a file.** One file can hold ten small components, or one. The name comes from the function, not from the file name.
+
+**It needs a capital letter.** `<price />` would be an HTML tag. This is the rule from [the stricter rules](/lessons/syntax-rules/).
+
+<JavaScript title="import and export">
+To use something from another file, export it there and import it here.
+
+```jsx
+// price.jsx
+export function Price({ amount }) {
+  return <span>£{amount}</span>;
+}
+
+// page.jsx
+import { Price } from "./price.jsx";
+```
+
+A `export default` function is imported without braces, under any name you like: `import Price from "./price.jsx"`.
+</JavaScript>
+
+## Taking one apart
+
+When a piece of markup repeats, or a component gets hard to read, cut it out:
+
+1. Cut the markup and paste it into a new function with a capital letter.
+2. Every variable that is now undefined becomes a prop.
+3. Put `<NewName thatVariable={…} />` where the markup was.
+
+<Try>
+```jsx
+function Price({ amount, sale }) {
+  return (
+    <span>
+      £{amount} {sale && <strong>Sale!</strong>}
+    </span>
+  );
+}
+
+export default function App() {
+  return (
+    <ul>
+      <li>Sencha <Price amount={8} /></li>
+      <li>Assam <Price amount={6} sale /></li>
+    </ul>
+  );
+}
+```
+</Try>
+
+`sale` on its own means `sale={true}`, just like `disabled` on a button.
+
+<Pitfall>
+Define components at the top level of the file, not inside another component. An inner function is a *new* function on every render, so React throws away the old markup, and with it anything typed or focused inside.
+</Pitfall>

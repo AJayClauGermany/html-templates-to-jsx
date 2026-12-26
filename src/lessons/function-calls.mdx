@@ -1,0 +1,82 @@
+---
+title: Every tag is a function call
+summary: Browsers can't read JSX. A build step rewrites each tag as an ordinary function call, and that explains most of JSX's odd rules.
+reading:
+  - title: Introducing the new JSX transform
+    url: https://legacy.reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html
+    note: Why compiled JSX imports a jsx function today, and what it looked like before.
+  - title: createElement
+    url: https://react.dev/reference/react/createElement
+    note: The older form of the call, and how to write React without any JSX.
+  - title: Babel's JSX transform
+    url: https://babeljs.io/docs/babel-plugin-transform-react-jsx
+    note: Every option that decides what your tags turn into.
+---
+
+Your template engine doesn't run HTML with holes either. Jinja translates each template to Python before running it. JSX is translated too, and the result is simple enough to read.
+
+<Compare example="compiled" output={false} />
+
+A JSX tag becomes a call with two arguments:
+
+1. **What it is.** Here the string `"p"`.
+2. **Everything about it**, as one object: the attributes, plus whatever was between the tags under the name `children`. The whole object is called the element's *props*, short for properties.
+
+## See it happen
+
+Edit the left side and watch the calls change. The **Objects** tab shows what those calls return.
+
+<Try view="compiled">
+```jsx
+<ul className="teas">
+  <li>Sencha</li>
+  <li>{"As" + "sam"}</li>
+</ul>
+```
+</Try>
+
+`jsx` doesn't draw anything. In React it returns a plain object that says “a `ul` with these props”. Such an object is called an *element*. It's a description of what you want, and somebody else reads it later: React's DOM package for a web page, React Native for a phone.
+
+## What this explains
+
+You can now work out the rules, instead of memorising them.
+
+| Rule | Because |
+| --- | --- |
+| A component returns **one** outer tag | A function returns one value |
+| You can store a tag in a variable | It's a value like any other |
+| `if` and `for` don't work inside `{ }` | They can't be an argument in a function call |
+| Attributes can hold numbers, lists and functions | They're entries in an object, not text |
+| You need a build step | `<p>` isn't valid JavaScript |
+
+<JavaScript title="objects">
+An object is a set of named values, like a dictionary in Python or a hash in Ruby.
+
+```js
+const tea = { name: "Sencha", price: 8 };
+
+tea.name;     // "Sencha"
+tea["price"]; // 8
+```
+</JavaScript>
+
+## Markup you can carry around
+
+In a template, markup can only sit where it will be printed. In JSX you can put it in a variable, a list or a function argument, and print it later or not at all.
+
+<Try>
+```jsx
+export default function App() {
+  const badge = <strong>New</strong>;
+  const pages = [<p>One</p>, <p>Two</p>];
+
+  return (
+    <div>
+      {badge} {pages}
+    </div>
+  );
+}
+```
+</Try>
+
+This is what replaces blocks, slots and captures later on.

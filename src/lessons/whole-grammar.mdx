@@ -1,0 +1,95 @@
+---
+title: The rest of the grammar
+summary: JSX is small enough to finish. These are the remaining forms, including a few that most people never meet.
+reading:
+  - title: The JSX specification
+    url: https://react.github.io/jsx/
+    note: The full grammar fits on a page or two.
+  - title: "JSX in depth"
+    url: https://legacy.reactjs.org/docs/jsx-in-depth.html
+    note: From React's old documentation, which went into more detail about the syntax itself.
+  - title: Type checking JSX
+    url: https://www.typescriptlang.org/docs/handbook/jsx.html#type-checking
+    note: How TypeScript decides which attributes a tag may have.
+---
+
+## Everything a tag can be
+
+| You write | It compiles to | Used for |
+| --- | --- | --- |
+| `<p />` | `jsx("p", {})` | Built-in tags |
+| `<my-player />` | `jsx("my-player", {})` | Custom elements. A dash always means a string |
+| `<Price />` | `jsx(Price, {})` | Your components |
+| `<Menu.Item />` | `jsx(Menu.Item, {})` | Components grouped in an object |
+| `<svg:rect />` | `jsx("svg:rect", {})` | Namespaces. Allowed by the grammar, refused by Babel's React setup |
+| `<>…</>` | `jsx(Fragment, { … })` | Grouping without a wrapper |
+
+You can't put an expression there: `<{tag} />` isn't valid. Give it a name with a capital letter first.
+
+<Try view="html">
+```jsx
+export default function App() {
+  const level = 3;
+  const Heading = "h" + level;
+
+  return <Heading>Our teas</Heading>;
+}
+```
+</Try>
+
+`Heading` is a variable that holds the text `"h3"`, so the call is `jsx("h3", …)`.
+
+## Everything an attribute can be
+
+| You write | The value is |
+| --- | --- |
+| `title="text"` or `title='text'` | That text. `&amp;` and friends work, but `\n` doesn't mean a line break |
+| `title={anything}` | The expression |
+| `open` | `true` |
+| `{...object}` | All of the object's entries |
+| `icon=<Leaf />` | The element. Valid, but nearly everyone writes `icon={<Leaf />}` |
+| `aria-label`, `data-id` | Dashes are allowed in names |
+| `on:click`, `xlink:href` | So is one colon. Solid 1 gave it a meaning, React doesn't |
+
+Order counts. In `<a {...link} href="/x">` your `href` wins, and in `<a href="/x" {...link}>` the one from the object wins.
+
+## Everything between tags
+
+| You write | You get |
+| --- | --- |
+| `text` | A string, with line breaks tidied up |
+| `&copy;` | The character © |
+| `{expression}` | Its value |
+| `{/* comment */}` or `{}` | Nothing at all |
+| `{...list}` | The items as separate children. TypeScript allows it, Babel's React setup doesn't |
+
+With one child, `children` is that child. With several, it's a list. With none, it isn't there. So don't treat `children` as a list without checking.
+
+## Attributes with special meaning
+
+React reads `key` and `ref`. Your components don't receive `key`. Since React 19 they do receive `ref`, like any other prop. Older code wraps components in `forwardRef` for that.
+
+React also has its own props, which HTML doesn't: `dangerouslySetInnerHTML`, `defaultValue`, `defaultChecked` and `suppressHydrationWarning`.
+
+## In TypeScript
+
+Files with JSX end in `.tsx`. Props get a type like any other argument:
+
+```tsx
+type PriceProps = {
+  amount: number;
+  currency?: string;
+};
+
+function Price({ amount, currency = "£" }: PriceProps) {
+  return <span>{currency}{amount}</span>;
+}
+```
+
+In a `.tsx` file, `<` can start a tag or a type. That causes two oddities. `<User>value` can't be used to change a type, so write `value as User`. And a generic arrow function needs a comma, `<T,>(item: T) => …`, so that it doesn't look like a tag.
+
+A component can take type arguments right in the tag: `<List<Tea> items={teas} />`.
+
+## What JSX doesn't have
+
+It has no directives, no filters, no blocks, no includes, no scoped styles and no built-in state. If you see something like that, it comes from the library or the build tool. For CSS, for example, there are [CSS modules](https://github.com/css-modules/css-modules), Tailwind and many others, and JSX has no opinion on any of them.

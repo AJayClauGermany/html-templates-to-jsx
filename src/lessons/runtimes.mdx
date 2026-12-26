@@ -1,0 +1,63 @@
+---
+title: One syntax, many meanings
+summary: JSX only says how to write the call. Who receives it is up to you, and you can write that part yourself in a dozen lines.
+reading:
+  - title: jsxImportSource in TypeScript
+    url: https://www.typescriptlang.org/tsconfig/#jsxImportSource
+    note: The setting that picks a runtime.
+  - title: esbuild's JSX options
+    url: https://esbuild.github.io/content-types/#using-jsx-without-react
+    note: Using JSX without React, from the bundler's point of view.
+  - title: WTF is JSX
+    url: https://jasonformat.com/wtf-is-jsx/
+    note: The author of Preact explains JSX by building a renderer for it. Old and still excellent.
+---
+
+You've seen that `<tin>Sencha</tin>` becomes `jsx("tin", { children: "Sencha" })`. React doesn't come into it until that `jsx` turns out to be React's.
+
+Here is some JSX with tags that exist nowhere: a shelf and some tins. Switch between four versions of `jsx`.
+
+<Island name="shelf" />
+
+The JSX never changes. This is the complete code of two of those functions:
+
+<Source file="shelf/html.js" />
+
+<Source file="shelf/canvas.js" />
+
+The first one returns text, the second returns functions that draw. A package with such a `jsx` function is called a *JSX runtime*. React is one, and so are Preact, Hono, SSX and Motion Canvas.
+
+## Choosing a runtime
+
+The compiler adds the import for you. You tell it where from, for a whole project in `tsconfig.json`:
+
+```json
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact"
+  }
+}
+```
+
+Or for a single file, with a comment on the first line:
+
+```jsx
+/** @jsxImportSource preact */
+```
+
+The compiler then imports from `preact/jsx-runtime`. The value `"react-jsx"` is only the name of this way of compiling. It doesn't mean you're using React.
+
+In older projects you'll find `import React from "react"` at the top of every file, even where `React` never appears. The previous way of compiling wrote `React.createElement(…)`, so the name had to be there.
+
+## Write your own
+
+This runtime renders components, attributes, lists and escaping. It's enough for the static pages in this course.
+
+<Source file="tiny-runtime.js" />
+
+`Raw` marks text that is already HTML, so it isn't escaped twice. Jinja's `Markup` class does the same job.
+
+## Runtimes that skip the call
+
+A compiler doesn't have to write `jsx(…)` at all. Solid's reads your tags and writes code that creates those exact elements and updates single spots in them. Vue has a JSX plugin that writes Vue's own calls. The syntax you type is the same, but you need that library's compiler and not just a different import.

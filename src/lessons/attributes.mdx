@@ -1,0 +1,89 @@
+---
+title: Attributes hold values, not text
+summary: Quotes for fixed text, braces for everything else, and never both. Then a few names that React spells differently.
+reading:
+  - title: Common components and their props
+    url: https://react.dev/reference/react-dom/components/common
+    note: Every attribute React knows, with its exact spelling.
+  - title: Differences between Preact and React
+    url: https://preactjs.com/guide/v11/differences-to-react
+    note: Includes which HTML attribute names Preact accepts.
+  - title: Transform tool
+    url: https://transform.tools/html-to-jsx
+    note: Paste HTML and get JSX with the attributes renamed.
+---
+
+<Compare example="attributes" />
+
+## Quotes or braces
+
+- `href="/teas"` passes fixed text.
+- `href={tea.url}` passes the value of an expression.
+- `href="{tea.url}"` passes those nine characters, braces included. This is the most common mistake when converting templates.
+
+To mix text and values, build a string: ``href={`/teas/${tea.id}`}``.
+
+Because attributes hold real values, you never have to deal with quotes inside quotes or a stray space. If a title contains a `"`, it's just a character.
+
+## On, off and missing
+
+HTML treats `disabled="false"` as disabled, which is why templates wrap the attribute in an `{% if %}`. In JSX you pass a boolean and the attribute appears or doesn't.
+
+| JSX | HTML |
+| --- | --- |
+| `<button disabled>` | `<button disabled>` |
+| `<button disabled={true}>` | `<button disabled>` |
+| `<button disabled={false}>` | `<button>` |
+| `<a title={undefined}>` | `<a>` |
+
+<Try view="html">
+```jsx
+export default function App() {
+  const soldOut = true;
+  const note = undefined;
+
+  return (
+    <button
+      disabled={soldOut}
+      title={note}
+      className={soldOut ? "btn is-off" : "btn"}
+      style={{ fontSize: 20, color: "crimson" }}
+    >
+      Buy
+    </button>
+  );
+}
+```
+</Try>
+
+## Names that change
+
+This list is about **React**, not JSX. React sets properties on DOM objects, so it borrowed the DOM's spelling. Preact, Solid, Hono and SSX let you write plain HTML names.
+
+| HTML | React | Reason |
+| --- | --- | --- |
+| `class` | `className` | `class` is a reserved word in JavaScript |
+| `for` | `htmlFor` | So is `for` |
+| `tabindex`, `maxlength`, `readonly` | `tabIndex`, `maxLength`, `readOnly` | DOM spelling |
+| `stroke-width` (SVG) | `strokeWidth` | DOM spelling |
+| `onclick` | `onClick` | See the lesson on [events](/lessons/events/) |
+| `aria-label`, `data-id` | unchanged | |
+| `style="color: red"` | `style={{ color: "red" }}` | An object, with names like `fontSize` |
+
+Get one wrong and React usually still renders it, with a hint in the browser console: ``Invalid DOM property `class`. Did you mean `className`?`` A `style` string is the exception. That stops with an error.
+
+## Many attributes at once
+
+If the attributes are already in an object, `...` unpacks them into the tag. This is called *spreading*.
+
+```jsx
+const link = { href: "/sencha", title: "Green tea" };
+
+<a {...link} className="tea">Sencha</a>
+```
+
+Later attributes win, so what you write after the spread overrides what's in it.
+
+<Pitfall>
+JSX attribute names are case-sensitive. `onclick` and `onClick` are the same to HTML and two different names to JSX.
+</Pitfall>

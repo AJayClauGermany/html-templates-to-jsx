@@ -1,0 +1,85 @@
+---
+title: Set it up, and where to go next
+summary: What each project needs before the first tag compiles, where your components can run, and which docs to read now.
+reading:
+  - title: React's installation guide
+    url: https://react.dev/learn/installation
+    note: Starting a React app, or adding React to a page you already have.
+  - title: Getting started with Preact
+    url: https://preactjs.com/guide/v11/getting-started
+    note: Includes a version without any build step.
+  - title: Solid quick start
+    url: https://docs.solidjs.com/getting-started/quick-start
+    note: Solid needs its own compiler, which the Vite plugin sets up.
+  - title: JSX in Lume
+    url: https://lume.land/plugins/jsx/
+    note: For static sites, and the setup behind this one.
+  - title: Server Components
+    url: https://react.dev/reference/rsc/server-components
+    note: React components that run only on the server.
+---
+
+## If you want a website, like the ones you make with templates
+
+You don't need React, or any JavaScript in the browser. A static site generator can run your JSX at build time and write HTML files, the way it does with Nunjucks or Liquid.
+
+- **[Lume](https://lume.land/plugins/jsx/)** takes `.page.jsx` files and JSX layouts next to your existing Vento, Nunjucks or Markdown files, so you can move one template at a time.
+- **[Eleventy](https://www.11ty.dev/docs/languages/jsx/)** can do the same.
+- **[Astro](https://docs.astro.build/en/guides/framework-components/)** has its own file format and can embed React, Preact, Solid, Vue and Svelte components.
+- **[Hono](https://hono.dev/docs/guides/jsx)** is for a server that answers requests, in place of Flask with Jinja or Express with Nunjucks.
+
+## If you want an app
+
+[Vite](https://vite.dev/guide/) sets up a project for any of the libraries here:
+
+```sh
+npm create vite@latest my-app -- --template react
+```
+
+Replace `react` with `preact` or `solid` if you prefer.
+
+## If you want to compile one file
+
+[esbuild](https://esbuild.github.io/) needs no configuration:
+
+```sh
+npx esbuild app.jsx --bundle --jsx=automatic --outfile=app.js
+```
+
+Add `--jsx-import-source=preact` to change the runtime.
+
+## The settings, side by side
+
+| | `jsx` | `jsxImportSource` |
+| --- | --- | --- |
+| React, React Native, Ink | `react-jsx` | `react` (the default) |
+| Preact | `react-jsx` | `preact` |
+| Hono | `react-jsx` | `hono/jsx` |
+| SSX in Lume | `react-jsx` | `@lumeland/ssx` |
+| Motion Canvas | `react-jsx` | `@motion-canvas/2d/lib` |
+| Solid | `preserve`, and Solid's compiler does the rest | `@solidjs/web`, for the types |
+
+## Where the code runs
+
+A template runs on the server. A component can run in several places, and most confusion about React projects comes from not knowing which.
+
+**Only at build time or on the server.** It prints HTML, once. Events and state do nothing. This is SSX, Hono, `.astro` files and React's `renderToString`.
+
+**Only in the browser.** The server sends an empty page, and JavaScript fills it. Simple, but nothing shows until the script has run.
+
+**Both.** The server prints the HTML so that the page shows up at once. The same components then run again in the browser and take over the existing markup. This is called *hydration*. Both runs must produce the same markup, so be careful with dates and random numbers.
+
+**A bit of each.** The page is static, and a few interactive pieces run in the browser. Those pieces are called *islands*. Astro made the idea popular, and this site works that way: the lessons are printed by SSX, and the live editors are Preact.
+
+React's *server components* divide the work per component. Those marked `"use client"` also run in the browser, and the others never leave the server.
+
+## Where to go next
+
+Go in the direction of what you want to make.
+
+- **Interactive websites and apps:** work through [React's Learn section](https://react.dev/learn). You already know the first chapter. Then try the [Solid tutorial](https://docs.solidjs.com/tutorial) to see which of those ideas were React's.
+- **Sites made of content:** try [MDX](https://mdxjs.com/), which is Markdown with components in it.
+- **Phone apps:** start with [React Native's introduction](https://reactnative.dev/docs/getting-started).
+- **Animated explanations:** follow the [Motion Canvas quickstart](https://motioncanvas.io/docs/quickstart).
+
+[Further reading](/further-reading/) has the complete list, and the [cheat sheet](/cheat-sheet/) is there for the day you can't remember how to write `loop.last`.

@@ -1,0 +1,86 @@
+---
+title: Conditions
+summary: There is no if tag. You pick between two values with a question mark, or choose what to return before you get to the markup.
+reading:
+  - title: Conditional rendering
+    url: https://react.dev/learn/conditional-rendering
+    note: More patterns, and advice on when to use which.
+  - title: Truthy values
+    url: https://developer.mozilla.org/en-US/docs/Glossary/Truthy
+    note: What JavaScript counts as true. Liquid and Jinja draw the line elsewhere.
+  - title: Show in Solid
+    url: https://docs.solidjs.com/reference/solid-js/components-jsx/show
+    note: The component version of an if block.
+---
+
+`{% if %}` is a statement: it switches the output on and off. JSX holes need a value, so you use operators that *produce* one.
+
+<Compare example="conditions" />
+
+<JavaScript title="? : and &&">
+The *ternary* picks one of two values:
+
+```js
+const label = stock > 0 ? "In stock" : "Sold out";
+```
+
+`a && b` gives you `a` if `a` counts as false, and `b` otherwise:
+
+```js
+true && "Sale";  // "Sale"
+false && "Sale"; // false, which JSX prints as nothing
+```
+</JavaScript>
+
+## Three ways, from small to large
+
+**Show it or don't:** `{isNew && <b>New</b>}`
+
+**One or the other:** `{isNew ? <b>New</b> : <i>Classic</i>}`
+
+**Anything longer:** use a real `if`, before the `return`. You are in a function, so all of JavaScript is available.
+
+<Try>
+```jsx
+export default function Stock() {
+  const stock = 0;
+
+  if (stock === 0) {
+    return <p>Sold out</p>;
+  }
+
+  let hint = null;
+  if (stock < 5) hint = <em>Nearly gone</em>;
+
+  return <p>{stock} left {hint}</p>;
+}
+```
+</Try>
+
+Change `stock` to 3 and then to 30. The variable `hint` holds either some markup or `null`, and `null` prints nothing. This is the closest match to a chain of `{% elif %}`, and it usually reads better than ternaries inside ternaries.
+
+<Pitfall>
+`{teas.length && <List />}` prints a `0` when the list is empty. The left side is the number 0, `&&` hands it over, and JSX prints numbers. Make the left side a real yes or no: `{teas.length > 0 && <List />}`.
+</Pitfall>
+
+## True and false differ between languages
+
+If you copy a condition from a template, check these. The same words can give a different answer.
+
+| Value | Jinja | Liquid | JavaScript (JSX, Nunjucks) |
+| --- | --- | --- | --- |
+| `0` | false | **true** | false |
+| `""` | false | **true** | false |
+| Empty list `[]` | **false** | true | true |
+
+The last row catches people coming from Jinja: `{% if teas %}` becomes `teas.length > 0`.
+
+## Conditional classes
+
+Most template conditions sit inside a `class`. A ternary in a template literal is enough for one:
+
+```jsx
+<li className={`tea ${soldOut ? "is-off" : ""}`}>
+```
+
+For several, people use a tiny helper called [clsx](https://github.com/lukeed/clsx): `clsx("tea", { "is-off": soldOut, "is-new": isNew })`. Vue's `:class` and Solid's `class` accept that kind of object without a helper.

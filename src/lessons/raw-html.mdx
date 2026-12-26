@@ -1,0 +1,53 @@
+---
+title: Raw HTML and escaping
+summary: Everything between braces is escaped, always. Here is how to opt out when you already have HTML, and when you shouldn't.
+reading:
+  - title: dangerouslySetInnerHTML
+    url: https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html
+    note: React's reference, with an example of an attack.
+  - title: Cross-site scripting
+    url: https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS
+    note: What escaping protects you from.
+  - title: DOMPurify
+    url: https://github.com/cure53/DOMPurify
+    note: The usual library for cleaning HTML from users.
+---
+
+Your Markdown renderer or CMS gives you a string of HTML. Print it with `{post.html}` and readers see the tags. Every tool has a way to say “trust me, this is markup already”.
+
+<Compare example="raw-html" />
+
+This is one of the few places where the tools really disagree. JSX defines no syntax for raw HTML, so each library made up its own.
+
+## Why React's version is so awkward
+
+`dangerouslySetInnerHTML` is meant to stand out in a code review. The double braces are an object with one entry, `__html`, so a plain string from a user can't end up there by accident.
+
+<Try view="html">
+```jsx
+export default function App() {
+  const html = "Brew at <b>70°</b>.";
+
+  return (
+    <div>
+      <p>{html}</p>
+      <p dangerouslySetInnerHTML={{ __html: html }} />
+    </div>
+  );
+}
+```
+</Try>
+
+## Is the string safe?
+
+Raw is fine for HTML that you or your build produced, such as Markdown from your own repository. It isn't fine for anything a visitor can type, unless you clean it first. Escaping is what stops a comment that contains `<script>` from running on your page.
+
+Often you don't need raw HTML at all:
+
+- **For a line of formatted text**, write it as JSX.
+- **For Markdown**, [MDX](https://mdxjs.com/) turns it into components. The lessons on this site are written in it.
+- **For an SVG icon**, paste it into a component. SVG is markup too.
+
+<Pitfall>
+Escaping doesn't check links. `<a href={user.website}>` with a value of `javascript:…` can still be dangerous. React blocks those addresses since version 19, but other libraries may not. Check that addresses from users start with `https://`.
+</Pitfall>
